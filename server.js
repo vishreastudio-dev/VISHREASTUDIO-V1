@@ -225,7 +225,7 @@ export async function createApp() {
     next();
   });
 
-  app.get('/sitemap.xml', h(async (req, res) => {
+  app.get(['/sitemap.xml', '//sitemap.xml'], h(async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.type('application/xml').send(sitemapXml(await sitemapEntries()));
   }));
