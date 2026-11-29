@@ -7,7 +7,7 @@ import { cachedGet, formatINR } from '../lib/api';
 import { usePageSeo } from '../lib/usePageSeo';
 import { itemListSchema } from '../lib/schema';
 import { absoluteUrl } from '../site.config.js';
-import { categoryIntro } from '../content/categories';
+import { categoryHeading, categoryIntro } from '../content/categories';
 import { useStore } from '../context/StoreContext';
 import { saveRecent } from '../lib/recentSearches';
 import { NotFound } from './NotFound';
@@ -89,7 +89,7 @@ export const Catalogue = () => {
   const heading = isSoldOnly
     ? 'Gone to a new home'
     : current?.name
-    ? (q ? `${current.name}: “${q}”` : current.name)
+    ? (q ? `${current.name}: “${q}”` : categoryHeading(current.slug, current.name))
     : q
     ? `Results for “${q}”`
     : 'Shop all pieces';
@@ -102,11 +102,11 @@ export const Catalogue = () => {
   const filterCount = LIST_FILTERS.reduce((n, [key]) => n + selected[key].length, 0) + (priceMin || priceMax ? 1 : 0) + (availability !== 'all' ? 1 : 0) + (season ? 1 : 0);
 
   usePageSeo({
-    title: current ? `${current.name} | Vishrea Studio` : undefined,
+    title: current ? `${categoryHeading(current.slug, current.name)} | Vishrea Studio` : undefined,
     description: current ? intro : undefined,
     canonical: path,
     noIndex: Boolean(q) || filterCount > 0 || (category && !state.loading && !current),
-    breadcrumbs: [{ name: 'Home', url: '/' }, { name: 'Shop', url: '/catalogue' }, ...(current ? [{ name: current.name, url: path }] : [])],
+    breadcrumbs: [{ name: 'Home', url: '/' }, ...(current ? [{ name: current.name, url: path }] : [{ name: 'Shop', url: '/catalogue' }])],
     schema: state.products.length ? itemListSchema(absoluteUrl(path), state.products) : null,
     ready: !state.loading && !(category && state.categories.length && !current),
   });

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { PAGES, PRIVATE_PATHS } from './pages';
 import { SITE, absoluteUrl } from '../site.config.js';
 import { breadcrumbSchema, graph, jsonLdString, productSchema, webPageSchema } from './schema';
-import { productMetaDescription } from './productCopy';
+import { productMetaDescription, productTitle } from './productCopy';
 
 function setMeta(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -40,11 +40,14 @@ export function usePageSeo({ title, description, canonical, ogImage, noIndex = f
     if (!ready) return;
     const reg = Object.values(PAGES).find((p) => p.path === pathname);
     const isPrivate = PRIVATE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-    const finalTitle = title || reg?.title || SITE.name;
+    const finalTitle = title || (product ? productTitle(product) : null) || reg?.title || SITE.name;
     const finalDesc = description || (product ? productMetaDescription(product) : null) || reg?.description || SITE.description;
     const url = absoluteUrl(canonical || pathname);
     const image = absoluteUrl(ogImage || product?.image_url || reg?.ogImage || SITE.defaultImage);
     const indexable = !noIndex && !isPrivate && (reg ? reg.indexable : true);
+
+    // Ensure deprecated keywords meta tag is never present in the document
+    document.head.querySelector('meta[name="keywords"]')?.remove();
 
     document.title = finalTitle;
     setMeta('name', 'description', finalDesc);

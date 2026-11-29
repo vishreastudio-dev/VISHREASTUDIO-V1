@@ -81,3 +81,56 @@ export function productMetaDescription(p) {
   const text = parts.join(' ').replace(/\s+/g, ' ').trim();
   return text.length > 158 ? `${text.slice(0, 155).replace(/\s+\S*$/, '')}…` : text;
 }
+
+/**
+ * Standard dynamic SEO Title for PDPs: [Product Name] - [Key Attribute/Category] | [Brand]
+ * Keeps under ~60 characters for clean Google search display.
+ */
+export function productTitle(p, brand = SITE.name) {
+  if (!p) return brand;
+  const attr = [p.color, p.category].filter(Boolean).join(' ') || p.category || 'Womenswear';
+  const full = `${p.name} - ${attr} | ${brand}`;
+  if (full.length <= 60) return full;
+  const minimal = `${p.name} - ${p.category || 'Boutique'} | ${brand}`;
+  if (minimal.length <= 60) return minimal;
+  return `${p.name} | ${brand}`;
+}
+
+/**
+ * Primary long-tail product focus keyword derived from visible attributes.
+ */
+export function productPrimaryKeyword(p) {
+  if (!p) return '';
+  if (p.attributes?.primary_keyword) return p.attributes.primary_keyword;
+  const parts = [p.color, p.material, p.name].filter(Boolean);
+  return parts.join(' ').trim();
+}
+
+/**
+ * Structured specifications extracted strictly from verified visible product fields.
+ */
+export function productSpecs(p) {
+  if (!p) return [];
+  const specs = [];
+  if (p.category) specs.push({ label: 'Category', value: p.category });
+  if (p.material) specs.push({ label: 'Material', value: p.material });
+  if (p.color) specs.push({ label: 'Colour', value: p.color });
+  if (p.fit_type) specs.push({ label: 'Fit Profile', value: p.fit_type.charAt(0).toUpperCase() + p.fit_type.slice(1) });
+  if (p.sizes?.length) specs.push({ label: 'Available Sizes', value: p.sizes.join(', ') });
+  const measure = measurementText(p);
+  if (measure) specs.push({ label: 'Measurements', value: measure });
+  if (p.care_instructions) specs.push({ label: 'Care', value: p.care_instructions });
+  return specs;
+}
+
+/**
+ * Descriptive, keyword-rich dynamic image alt text matching visible product attributes.
+ */
+export function productAltText(p, index = 0, total = 1) {
+  if (!p) return 'Product image';
+  const colorPart = p.color ? ` in ${p.color.toLowerCase()}` : '';
+  const catPart = p.category ? ` - ${p.category}` : '';
+  const viewPart = total > 1 ? ` (View ${index + 1} of ${total})` : '';
+  return `${p.name}${colorPart}${catPart}${viewPart}`;
+}
+

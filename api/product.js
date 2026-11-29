@@ -5,6 +5,7 @@ import { cachedPublic } from '../lib/public-cache.js';
 import { getSettings } from '../lib/settings.js';
 import { isUuid } from '../lib/validate.js';
 import { matchProductToSize } from '../lib/size-profiles.js';
+import { complementaryCategories } from '../vishrea-react/src/content/categories.js';
 
 export const access = 'public';
 export const methods = ['GET'];
@@ -15,7 +16,8 @@ async function productView(slug, visibility, member, user, profileId) {
   if (!found) return null;
   const { row, product: item } = found;
 
-  const [rec, guideRes, profileRes] = await Promise.all([
+  const compSlugs = complementaryCategories(item.category_slug || '');
+  const [rec, compRes, guideRes, profileRes] = await Promise.all([
     db.query(
       `SELECT p.id, p.name, p.slug, p.image_url, p.images, p.badge, p.is_one_of_one, p.created_at,
               p.fit_type, p.one_size_fit_range, p.size_notes, c.name AS category, c.slug AS category_slug, vs.*
@@ -25,6 +27,17 @@ async function productView(slug, visibility, member, user, profileId) {
         ORDER BY (p.category_id IS NOT DISTINCT FROM $2) DESC, p.featured DESC, p.created_at DESC LIMIT 4`,
       [row.id, row.category_id]
     ),
+    compSlugs.length
+      ? db.query(
+          `SELECT p.id, p.name, p.slug, p.image_url, p.images, p.badge, p.is_one_of_one, p.created_at,
+                  p.fit_type, p.one_size_fit_range, p.size_notes, c.name AS category, c.slug AS category_slug, vs.*
+             FROM products p LEFT JOIN categories c ON c.id = p.category_id
+             ${VARIANT_SUMMARY_SQL}
+            WHERE p.is_active AND p.archived_at IS NULL AND p.id <> $1 AND vs.variant_count > 0 AND c.slug = ANY($2::text[]) AND ${dropVisibleSql('p', visibility)}
+            ORDER BY p.featured DESC, p.created_at DESC LIMIT 4`,
+          [row.id, compSlugs]
+        )
+      : Promise.resolve({ rows: [] }),
     db.query(
       `SELECT id, category_name, standard, size_chart, fit_guidance
          FROM product_size_guides
@@ -74,6 +87,7 @@ async function productView(slug, visibility, member, user, profileId) {
       profile_match: profileMatch,
     },
     recommendations: rec.rows.map(normalizeProduct),
+    complete_the_look: compRes.rows.map(normalizeProduct),
   };
 }
 

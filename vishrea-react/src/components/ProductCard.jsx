@@ -10,7 +10,7 @@ export const priceLabel = (p) => {
   return p.price_max_inr && p.price_max_inr > p.price_inr ? `From ${formatINR(p.price_inr)}` : formatINR(p.price_inr);
 };
 
-const altFor = (p) => `${p.name}${p.color ? ` in ${p.color.toLowerCase()}` : ''} — Curated Women’s Fashion, Vishrea Studio Bengaluru`;
+const altFor = (p) => `${p.name}${p.color ? ` in ${p.color.toLowerCase()}` : ''}${p.category ? ` - ${p.category}` : ''} — Vishrea Studio`;
 
 export const ProductCard = ({ product: p, className = 'product-card', showAvailability = false, eager = false }) => {
   const { user } = useStore();
@@ -23,8 +23,15 @@ export const ProductCard = ({ product: p, className = 'product-card', showAvaila
     toggleLike(p, user);
   };
 
+  const productTitle = `${p.name}${p.category ? ` - ${p.category}` : ''}`;
+
   return (
-    <Link className={`${className}${p.available === false ? ' is-sold' : ''}`} to={`/product/${encodeURIComponent(p.slug || p.id)}`}>
+    <Link
+      className={`${className}${p.available === false ? ' is-sold' : ''}`}
+      to={`/product/${encodeURIComponent(p.slug || p.id)}`}
+      title={productTitle}
+      aria-label={productTitle}
+    >
       <div className="product-image">
         <img
           src={imageFor(p)}

@@ -8,7 +8,7 @@ import { imageFor } from '../lib/imageFor';
 import { api, formatINR } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import { usePageSeo } from '../lib/usePageSeo';
-import { describeProduct, measurementText, productFaqs } from '../lib/productCopy';
+import { describeProduct, measurementText, productAltText, productFaqs, productTitle } from '../lib/productCopy';
 import { faqSchema } from '../lib/schema';
 import { SITE, absoluteUrl } from '../site.config';
 import { NotFound } from './NotFound';
@@ -77,8 +77,7 @@ export const ProductDetail = () => {
       product
         ? [
           { name: 'Home', url: '/' },
-          { name: 'Shop', url: '/catalogue' },
-          ...(product.category_slug ? [{ name: product.category, url: `/catalogue/${product.category_slug}` }] : []),
+          ...(product.category_slug ? [{ name: product.category, url: `/catalogue/${product.category_slug}` }] : [{ name: 'Shop', url: '/catalogue' }]),
           { name: product.name, url: `/product/${product.slug}` },
         ]
         : null,
@@ -86,7 +85,7 @@ export const ProductDetail = () => {
   );
   const faqNode = useMemo(() => (product ? faqSchema(absoluteUrl(`/product/${product.slug}`), productFaqs(product)) : null), [product]);
   usePageSeo({
-    title: product ? `${product.name}${product.category ? ` — ${product.category}` : ''} | Vishrea Studio` : undefined,
+    title: product ? productTitle(product) : undefined,
     canonical: product ? `/product/${product.slug}` : undefined,
     ogImage: product?.image_url,
     breadcrumbs,
@@ -172,12 +171,10 @@ export const ProductDetail = () => {
         <nav aria-label="Breadcrumb" className="pdp-breadcrumb">
           <Link to="/">Home</Link>
           <span aria-hidden="true">/</span>
-          <Link to="/catalogue">Shop</Link>
-          {product.category_slug && (
-            <>
-              <span aria-hidden="true">/</span>
-              <Link to={`/catalogue/${product.category_slug}`}>{product.category}</Link>
-            </>
+          {product.category_slug ? (
+            <Link to={`/catalogue/${product.category_slug}`}>{product.category}</Link>
+          ) : (
+            <Link to="/catalogue">Shop</Link>
           )}
           <span aria-hidden="true">/</span>
           <strong aria-current="page">{product.name}</strong>
@@ -188,7 +185,7 @@ export const ProductDetail = () => {
             {gallery.length > 1 && <div className="pdp-thumbs-v2">
               {gallery.map((img, i) => (
                 <button key={img + i} className={`pdp-thumb-v2 ${activeThumb === i ? 'active' : ''}`} type="button" onClick={() => setActiveThumb(i)} aria-label={`View image ${i + 1} of ${gallery.length}`} aria-pressed={activeThumb === i}>
-                  <img src={img} alt={`${product.name} — view ${i + 1}`} width="60" height="75" loading="lazy" decoding="async" />
+                  <img src={img} alt={productAltText(product, i, gallery.length)} width="60" height="75" loading="lazy" decoding="async" />
                 </button>
               ))}
             </div>}
@@ -196,7 +193,7 @@ export const ProductDetail = () => {
               <img
                 id="pdpMainImage"
                 src={gallery[activeThumb] || heroImage}
-                alt={`${product.name}${product.color ? ` in ${product.color.toLowerCase()}` : ''}${gallery.length > 1 ? `, view ${activeThumb + 1} of ${gallery.length}` : ''}`}
+                alt={productAltText(product, activeThumb, gallery.length)}
                 loading="eager"
                 fetchPriority="high"
                 width="600"
@@ -433,6 +430,25 @@ export const ProductDetail = () => {
           </section>
         </div>
       </main>
+
+      {data?.complete_the_look?.length > 0 && (
+        <section className="section complete-look-section" aria-labelledby="complete-look-heading">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Pair &amp; Style</p>
+              <h2 id="complete-look-heading">Complete the Look — Style with {product.name}</h2>
+            </div>
+            <Link className="text-link" to="/catalogue">
+              Explore all pieces <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <div className="product-grid">
+            {data.complete_the_look.map((x) => (
+              <ProductCard key={x.id} product={x} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {data?.recommendations?.length > 0 && (
         <section className="section recommendation-section">

@@ -1,6 +1,7 @@
 // Schema.org builders shared by the client and the server-rendered HTML, so structured data
 // always matches what the page shows. Nothing unknown is published (null fields are omitted).
 import { SITE, absoluteUrl } from '../site.config.js';
+import { describeProduct } from './productCopy.js';
 
 const ORG_ID = `${SITE.url}/#organization`;
 const SITE_ID = `${SITE.url}/#website`;
@@ -333,20 +334,31 @@ export function productSchema(product, url) {
     });
   }
   const images = (product.images?.length ? product.images : product.image_url ? [product.image_url] : [SITE.defaultImage]).map(absoluteUrl);
+  const desc = product.description || describeProduct(product);
+  const sku = (variants.length ? variants[0].sku : null) || `VR-${product.slug}`;
   return clean({
     '@type': 'Product',
     '@id': `${url}#product`,
     name: product.name,
-    description: product.description || undefined,
+    description: desc || undefined,
     url,
     image: images,
-    sku: variants.length === 1 ? variants[0].sku : undefined,
+    sku,
     brand: { '@type': 'Brand', name: SITE.name },
     category: product.category,
     color: product.color,
     material: product.material,
     size: variants.length ? variants.map((v) => v.size_label).join(', ') : undefined,
     offers,
+    aggregateRating: product.rating
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: product.rating.ratingValue,
+          reviewCount: product.rating.reviewCount,
+          bestRating: '5',
+          worstRating: '1',
+        }
+      : undefined,
   });
 }
 
