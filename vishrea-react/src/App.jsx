@@ -28,10 +28,17 @@ const Wardrobe = named(() => import('./pages/Wardrobe'), 'Wardrobe');
 const GiftRedeem = named(() => import('./pages/GiftRedeem'), 'GiftRedeem');
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const location = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'page_view', {
+        page_path: location.pathname + location.search,
+        page_location: window.location.href,
+        page_title: document.title,
+      });
+    }
+  }, [location]);
   return null;
 }
 
