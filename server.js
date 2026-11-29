@@ -205,12 +205,13 @@ export async function createApp() {
   });
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain');
-    if (!config.isProd && process.env.SITE_ENV !== 'production') return res.send('User-agent: *\nDisallow: /\n');
+    if (process.env.DISALLOW_ROBOTS === 'true') return res.send('User-agent: *\nDisallow: /\n');
+    const sitemapUrl = `${config.publicSiteUrl || 'https://vishreastudio.com'}/sitemap.xml`;
     const disallow = ['/api/', '/admin', '/account', '/cart', '/checkout', '/orders', '/login'].map((p) => `Disallow: ${p}`).join('\n');
     const aiBots = ['GPTBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended', 'Amazonbot']
       .map((bot) => `User-agent: ${bot}\nAllow: /\n${disallow}`)
       .join('\n\n');
-    res.send(`User-agent: *\nAllow: /\n${disallow}\n\n# AI Answer Engines & LLM Bots (AEO/GEO)\n${aiBots}\n\nSitemap: ${config.publicSiteUrl}/sitemap.xml\n`);
+    res.send(`User-agent: *\nAllow: /\n${disallow}\n\n# AI Answer Engines & LLM Bots (AEO/GEO)\n${aiBots}\n\nSitemap: ${sitemapUrl}\n`);
   });
 
   app.get(['/llms.txt', '/llms-full.txt', '/.well-known/llms.txt', '/.well-known/llms-full.txt'], (req, res, next) => {
