@@ -205,6 +205,7 @@ const TiltableCategoryCard: React.FC<CardItemProps> = ({
       <button
         type="button"
         className="vishrea-ic-btn"
+        tabIndex={isActive ? 0 : -1}
         style={{
           position: 'absolute',
           right: '14px',
@@ -251,13 +252,15 @@ const TiltableCategoryCard: React.FC<CardItemProps> = ({
       >
         <span
           style={{
-            display: 'block',
+            display: 'inline-block',
             fontSize: '0.66rem',
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
-            color: 'rgba(255, 255, 255, 0.9)',
+            color: '#ffffff',
+            backgroundColor: 'rgba(20, 12, 14, 0.75)',
+            padding: '4px 8px',
+            borderRadius: '4px',
             fontWeight: 600,
-            textShadow: '0 1px 4px rgba(0, 0, 0, 0.6)',
           }}
         >
           {item.tagline}
@@ -268,6 +271,7 @@ const TiltableCategoryCard: React.FC<CardItemProps> = ({
       <motion.button
         type="button"
         className="vishrea-ic-btn"
+        tabIndex={isActive ? 0 : -1}
         style={{
           position: 'absolute',
           right: '14px',
