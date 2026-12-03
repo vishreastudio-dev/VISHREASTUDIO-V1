@@ -27,13 +27,34 @@ export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
   videoUrl = '/assets/vishrea-drone.mp4',
 }) => {
   const [isMuted, setIsMuted] = useState(true);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    if (videoRef.current) {
+    const el = videoRef.current;
+    if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoadVideo(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '300px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (shouldLoadVideo && videoRef.current) {
       videoRef.current.play().catch(() => { });
     }
-  }, []);
+  }, [shouldLoadVideo]);
 
   const toggleSound = () => {
     if (!videoRef.current) return;
@@ -75,8 +96,8 @@ export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
             <div className="vsh-frame-media">
               <video
                 ref={videoRef}
-                src={videoUrl || FALLBACK_VIDEO_URL}
-                autoPlay
+                src={shouldLoadVideo ? (videoUrl || FALLBACK_VIDEO_URL) : undefined}
+                autoPlay={shouldLoadVideo}
                 loop
                 muted={isMuted}
                 playsInline
