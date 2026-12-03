@@ -29,10 +29,9 @@
     <!--seo:end-->
     <style>
       html, body { background-color: #fdfaf7; margin: 0; }
-      #root > header:not([class]),
-      #root > main:not([class]),
-      #root > footer:not([class]) {
-        display: none;
+      #root:not(.vsh-hydrated) {
+        opacity: 0;
+        visibility: hidden;
       }
       @media (max-width: 768px) {
         #root { overflow-x: hidden; }
