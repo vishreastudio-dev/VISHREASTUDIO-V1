@@ -28,6 +28,12 @@
     <link rel="canonical" href="https://vishreastudio.com/" />
     <!--seo:end-->
     <style>
+      html, body { background-color: #fdfaf7; margin: 0; }
+      #root > header:not([class]),
+      #root > main:not([class]),
+      #root > footer:not([class]) {
+        display: none;
+      }
       @media (max-width: 768px) {
         #root { overflow-x: hidden; }
         .hero { flex-direction: column; }
