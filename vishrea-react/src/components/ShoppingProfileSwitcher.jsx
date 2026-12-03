@@ -74,7 +74,7 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
         className="profile-switcher-btn"
         aria-expanded={open}
         aria-haspopup="true"
-        aria-label={`Shopping for ${fullProfileName}. Click to change size profile.`}
+        aria-label={`For: ${shortProfileName} ${clothingSize}. Click to change size profile.`}
         onClick={() => setOpen((prev) => !prev)}
       >
         <span className="profile-switcher-kicker">For:</span>

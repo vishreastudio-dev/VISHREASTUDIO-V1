@@ -165,7 +165,7 @@ export function StyleAssistant() {
           }}
         >
           <img
-            src="/assets/chatbot-icon.png"
+            src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
             alt="Vishrea Style Concierge"
             style={{
               width: '100%',
@@ -237,7 +237,7 @@ export function StyleAssistant() {
                 }}
               >
                 <img
-                  src="/assets/chatbot-icon.png"
+                  src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
                   alt="Vishrea Concierge"
                   style={{ width: '92%', height: '92%', objectFit: 'contain' }}
                 />
@@ -412,7 +412,7 @@ export function StyleAssistant() {
                         }}
                       >
                         <img
-                          src="/assets/chatbot-icon.png"
+                          src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
                           alt="Vishrea Concierge"
                           style={{ width: '92%', height: '92%', objectFit: 'contain' }}
                         />
@@ -639,7 +639,7 @@ export function StyleAssistant() {
                       }}
                     >
                       <img
-                        src="/assets/chatbot-icon.png"
+                        src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
                         alt="Vishrea Concierge"
                         style={{ width: '92%', height: '92%', objectFit: 'contain' }}
                       />

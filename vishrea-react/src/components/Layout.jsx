@@ -162,7 +162,7 @@ export const Header = () => {
           <Link
             className="likes-button"
             to="/wardrobe"
-            aria-label={`Liked pieces (${likesCount})`}
+            aria-label={`Likes (${likesCount} saved)`}
             title="Saved & Liked Pieces"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" fill={likesCount > 0 ? '#7B1426' : 'none'} stroke={likesCount > 0 ? '#7B1426' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

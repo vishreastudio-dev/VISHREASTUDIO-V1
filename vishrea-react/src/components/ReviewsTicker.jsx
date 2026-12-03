@@ -245,7 +245,7 @@ export function ReviewsTicker() {
                   </div>
 
                   <div className="google-review-stars-row">
-                    <div className="google-stars" aria-label={`${rev.rating} out of 5 stars`}>
+                    <div className="google-stars" role="img" aria-label={`${rev.rating} out of 5 stars`}>
                       {[...Array(rev.rating)].map((_, i) => (
                         <StarIcon key={i} />
                       ))}

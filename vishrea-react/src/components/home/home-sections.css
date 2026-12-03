@@ -159,7 +159,7 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
   cursor: pointer;
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
@@ -342,7 +342,7 @@
 
 .vishrea-piece-price {
   font-size: 0.8rem;
-  color: #C9984A;
+  color: #8A621C;
   font-weight: 600;
   margin-top: 2px;
 }
@@ -891,7 +891,7 @@
 .vsh-caption-left,
 .vsh-caption-right {
   font-size: 0.69rem;
-  color: #A8A29E;
+  color: #6E6864;
   letter-spacing: 0.03em;
 }
 

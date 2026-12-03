@@ -484,7 +484,7 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
             <h3 className="vishrea-look-panel-title">
               In this look
             </h3>
-            <span style={{ fontSize: '0.75rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#C9984A', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
+            <span style={{ fontSize: '0.75rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: '#8A621C', fontWeight: 600, whiteSpace: 'nowrap', flexShrink: 0 }}>
               {currentLook.pieces.length} Pieces
             </span>
           </div>

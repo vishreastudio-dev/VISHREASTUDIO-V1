@@ -110,7 +110,7 @@ export const HomeFaqAccordion: React.FC<HomeFaqAccordionProps> = ({
                     style={{
                       fontSize: '0.78rem',
                       fontWeight: 700,
-                      color: '#C9984A',
+                      color: '#8A621C',
                       letterSpacing: '0.08em',
                       flexShrink: 0,
                     }}

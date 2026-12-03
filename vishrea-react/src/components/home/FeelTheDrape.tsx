@@ -80,18 +80,25 @@ export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
                 loop
                 muted={isMuted}
                 playsInline
-                preload="auto"
+                preload="none"
                 poster={imageUrl || '/assets/studio-storefront.jpg'}
                 aria-label="Vishrea Studio boutique interior tour"
                 className="vsh-frame-video"
-              />
+              >
+                <track
+                  kind="captions"
+                  src="/assets/vishrea-drone.vtt"
+                  srcLang="en"
+                  label="English"
+                />
+              </video>
 
               {/* Sound toggle */}
               <button
                 type="button"
                 className="vsh-sound-toggle"
                 onClick={toggleSound}
-                aria-label={isMuted ? 'Turn sound on' : 'Turn sound off'}
+                aria-label={isMuted ? 'Sound off, turn sound on' : 'Sound on, turn sound off'}
               >
                 {isMuted ? <VolumeXIcon /> : <Volume2Icon />}
                 <span>{isMuted ? 'SOUND OFF' : 'SOUND ON'}</span>

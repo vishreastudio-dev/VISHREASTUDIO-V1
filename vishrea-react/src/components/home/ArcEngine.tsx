@@ -243,7 +243,6 @@ export function ArcEngine<T>({
               rotateZ: targetRotate,
               scale: targetScale,
               opacity: isVisible ? targetOpacity : 0,
-              filter: filterStr,
             }}
             transition={{
               duration: prefersReduced ? 0.01 : 0.7,
@@ -263,6 +262,7 @@ export function ArcEngine<T>({
               }
             }}
             aria-hidden={!isActive}
+            inert={!isActive ? '' : undefined}
           >
             {renderItem(item, k, { d, absD, isActive, isSide })}
           </motion.div>
