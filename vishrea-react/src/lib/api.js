@@ -149,9 +149,48 @@ export function readAsDataUrl(file) {
  * instagram, video (staff) or evidence (customers; private). The response's `ref` is the value
  * to save; `url` can be displayed straight away (a short-lived link for private files).
  */
+/**
+ * Resize and convert uploaded images to WebP client-side so large PNG/JPEG
+ * uploads (e.g. 2+ MB homepage banners) are automatically optimized.
+ */
+async function optimizeImageForUpload(file, { maxWidth = 1440, quality = 0.82 } = {}) {
+  if (!file || !file.type?.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
+    return readAsDataUrl(file);
+  }
+  try {
+    const dataUrl = await readAsDataUrl(file);
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = dataUrl;
+    });
+    const scale = img.naturalWidth > maxWidth ? maxWidth / img.naturalWidth : 1;
+    const width = Math.round(img.naturalWidth * scale);
+    const height = Math.round(img.naturalHeight * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return dataUrl;
+    ctx.drawImage(img, 0, 0, width, height);
+    const webpUrl = canvas.toDataURL('image/webp', quality);
+    // Only use WebP if the browser supports it and it's smaller than the original
+    if (webpUrl.startsWith('data:image/webp') && webpUrl.length < dataUrl.length) {
+      return webpUrl;
+    }
+    return dataUrl;
+  } catch {
+    return readAsDataUrl(file);
+  }
+}
+
 export async function uploadFile(file, kind = 'image', purpose) {
-  const dataUrl = await readAsDataUrl(file);
-  return api('/api/upload', { method: 'POST', body: { [kind]: dataUrl, name: file.name, ...(purpose ? { purpose } : {}) }, timeoutMs: 120000 });
+  const dataUrl = kind === 'image' ? await optimizeImageForUpload(file) : await readAsDataUrl(file);
+  const fileName = kind === 'image' && dataUrl.startsWith('data:image/webp')
+    ? file.name.replace(/\.[^.]+$/, '.webp')
+    : file.name;
+  return api('/api/upload', { method: 'POST', body: { [kind]: dataUrl, name: fileName, ...(purpose ? { purpose } : {}) }, timeoutMs: 120000 });
 }
 
 /**
@@ -159,7 +198,11 @@ export async function uploadFile(file, kind = 'image', purpose) {
  * are sent. Uses XMLHttpRequest because fetch cannot report upload progress.
  */
 export async function uploadWithProgress(file, onProgress, { kind = 'image', purpose, timeoutMs = 120000 } = {}) {
-  const body = JSON.stringify({ [kind]: await readAsDataUrl(file), name: file.name, ...(purpose ? { purpose } : {}) });
+  const dataUrl = kind === 'image' ? await optimizeImageForUpload(file) : await readAsDataUrl(file);
+  const fileName = kind === 'image' && dataUrl.startsWith('data:image/webp')
+    ? file.name.replace(/\.[^.]+$/, '.webp')
+    : file.name;
+  const body = JSON.stringify({ [kind]: dataUrl, name: fileName, ...(purpose ? { purpose } : {}) });
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', '/api/upload');
