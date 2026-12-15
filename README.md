@@ -17,6 +17,12 @@ Vishrea Studio is an independent fashion label and physical atelier based in Ele
 - **On-Device Personal Styling**: Privacy-preserving on-device facial tone analysis matching apparel palettes to individual undertones without photo upload.
 - **Owner Admin Console**: A phone-friendly operational dashboard managing products, orders, exchanges, members, store credits, and business metrics.
 
+### Recent Updates
+- **Catalogue & Premium Collection**: Removed the in-stock filter, moved Categories into the catalogue hero, added a dedicated **Premium** collection (`/catalogue?collection=premium`), and upgraded Admin product classification to **Regular – Membership Eligible** vs **Premium – Direct Purchase Only** with a ₹2,500 price-based recommendation.
+- **Membership & Gifting**: Added 3 membership tiers (₹999/mo · 2 credits, ₹1,499/mo · 3 credits, ₹1,899/mo · 4 credits with 2-month lock-in & early drop access), 30-day credit carry-over & no-refund policy FAQ, ₹100 off first month referral copy, Razorpay script preloading, and free shipping on carts ₹1,499+.
+- **Wearer Profiles & Colour Analysis**: Renamed Size Profiles to **Wearer Profiles** (max 5 per user) with `Daughter` relationship, Birthday, and integrated Colour Profile linking to `/skin-tone` (saving colours only, never photos); made colour swatches compact and clickable to shop by colour.
+- **Homepage & Orders**: Wired `TryTheLook` cards to uploaded products, updated `StyleInMotion` to a 4-column reel strip, updated `FeelTheDrape` with western-wear video and ₹599 consultation booking info, unified Order IDs (`order_number`) across portals, and enabled `#`-prefixed order search in Admin.
+
 ---
 
 ## 2. Technology Stack
