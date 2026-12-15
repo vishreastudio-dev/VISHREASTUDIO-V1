@@ -5,11 +5,33 @@ export const AccountNav = () => (
   <nav className="account-nav" aria-label="Account">
     <p className="account-nav-heading">MY VISHREA</p>
     <NavLink to="/account" end>Overview</NavLink>
-    <a href="#size-profiles">My size profiles</a>
+    <a
+      href="#size-profiles"
+      onClick={(e) => {
+        const el = document.getElementById('size-profiles');
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }}
+    >
+      Wearer profiles
+    </a>
     <NavLink to="/orders">Orders &amp; exchanges</NavLink>
     <NavLink to="/membership">Membership &amp; credits</NavLink>
     <NavLink to="/wardrobe">Wardrobe Bag</NavLink>
-    <Link to="/account#referrals">Refer a friend</Link>
+    <Link
+      to="/account#referrals"
+      onClick={(e) => {
+        const el = document.getElementById('referrals');
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: 'smooth' });
+        }
+      }}
+    >
+      Refer a friend
+    </Link>
     <NavLink to="/skin-tone">Colour profile</NavLink>
   </nav>
 );

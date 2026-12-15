@@ -43,6 +43,8 @@ export const Catalogue = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const category = (params.category || searchParams.get('category') || '').toLowerCase();
+  const collection = (searchParams.get('collection') || '').toLowerCase();
+  const isPremiumCollection = collection === 'premium';
   const q = searchParams.get('q') || '';
   const defaultSort = q ? 'relevance' : 'featured';
   const sortParam = searchParams.get('sort');
@@ -86,7 +88,9 @@ export const Catalogue = () => {
   }, [params.category, searchParams, category, navigate]);
 
   const current = useMemo(() => state.categories.find((c) => c.slug === category), [state.categories, category]);
-  const heading = isSoldOnly
+  const heading = isPremiumCollection
+    ? 'Premium Collection'
+    : isSoldOnly
     ? 'Gone to a new home'
     : current?.name
     ? (q ? `${current.name}: “${q}”` : categoryHeading(current.slug, current.name))
@@ -297,7 +301,6 @@ export const Catalogue = () => {
 
   const filterContent = (
     <>
-      <CategoryFilter categories={state.categories} activeCategory={category} q={q} />
       <ColourSwatchFilter
         colours={facetValues('colour', 'colours')}
         selected={selected.colour}
@@ -328,24 +331,6 @@ export const Catalogue = () => {
           }}
         />
       )}
-      <AvailabilityFilter
-        availability={availability}
-        inStock={inStock}
-        onSelect={(val) => {
-          update((n) => {
-            if (val === 'sold') {
-              n.set('availability', 'sold');
-              n.delete('in_stock');
-            } else if (val === 'in_stock') {
-              n.set('in_stock', 'true');
-              n.delete('availability');
-            } else {
-              n.delete('in_stock');
-              n.delete('availability');
-            }
-          });
-        }}
-      />
       {filterCount > 0 && (
         <button type="button" className="filter-clear" onClick={clearFilters}>
           Clear all filters
@@ -374,6 +359,9 @@ export const Catalogue = () => {
             <p className="eyebrow">{current ? 'The Vishrea edit' : 'Vishrea Studio'}</p>
             <h1>{heading}</h1>
             <p>{intro}</p>
+          </div>
+          <div className="catalogue-hero-categories">
+            <CategoryFilter categories={state.categories} activeCategory={category} q={q} />
           </div>
         </section>
 
@@ -408,13 +396,6 @@ export const Catalogue = () => {
               <span id="resultCount" aria-live="polite">
                 {state.loading ? 'Updating…' : `${state.total} ${state.total === 1 ? 'piece' : 'pieces'}`}
               </span>
-              <label className="toolbar-check">
-                <input
-                  type="checkbox"
-                  checked={inStock}
-                  onChange={(e) => setParam('in_stock', e.target.checked ? 'true' : '')}
-                /> In stock
-              </label>
               {(mySeason || season) && (
                 <label className="toolbar-check" title={mySeason ? `Pieces tagged ${mySeason}` : undefined}>
                   <input

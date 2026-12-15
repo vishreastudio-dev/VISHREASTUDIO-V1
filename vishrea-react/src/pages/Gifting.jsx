@@ -229,13 +229,15 @@ export const Gifting = () => {
         <section className="membership-grid gift-grid">
           <article className="membership-plan">
             <span className="plan-label">BUY A GIFT NOW</span>
-            <GiftPurchase user={user} giftOptions={giftOptions.length ? giftOptions : [{ months: 2, total: 3598 }]} />
+            <GiftPurchase user={user} giftOptions={giftOptions.length ? giftOptions : [{ months: 2, total: 1998 }, { months: 2, total: 3598 }]} />
+            <p className="fine" style={{ marginTop: 10 }}>
+              Pre-booked months are paid once, with no autopay. When they end, she is invited to continue on her own.
+            </p>
           </article>
           <article className="membership-side">
             <h2>Two ways to gift.</h2>
             <div><b>01</b><span>Gift to her: she receives a private link by email, sets up her own profile and colour analysis, and picks herself.</span></div>
             <div><b>02</b><span>I’ll pick for her: you keep the membership and shop with her wearer profile; boxes ship to her address.</span></div>
-            <div><b>03</b><span>Pre-booked months are paid once, with no autopay. When they end, she is invited to continue on her own.</span></div>
           </article>
         </section>
 

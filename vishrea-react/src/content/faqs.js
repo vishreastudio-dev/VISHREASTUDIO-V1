@@ -21,16 +21,13 @@ export const HOME_LOCAL_FAQS = [
   },
   {
     q: 'Does Vishrea Studio offer personal styling consultations in Hebbagodi?',
-    a: 'Yes, we offer complimentary 1-on-1 personal styling consultations at our Hebbagodi boutique. Our stylists help you discover silhouettes, fabrics, and palettes tailored to your skin tone and frame.',
+    a: 'Yes, we offer 1-on-1 personal styling consultations at ₹599 at our Hebbagodi boutique. Our stylists help you discover silhouettes, fabrics, and palettes tailored to your skin tone and frame.',
   },
   {
     q: 'Does Vishrea Studio provide pan-India shipping?',
     a: 'Yes, Vishrea Studio delivers pan-India with express insured courier partners (Bluedart, Delhivery, DTDC) for a flat ₹99 fee. We also offer free studio pickup for Bengaluru shoppers.',
   },
-  {
-    q: 'What is the price range of outfits at Vishrea Studio?',
-    a: 'Our curated collections start from ₹1,590 for everyday tops and crop tops, with sculpted tops from ₹2,190, tailored wide-leg trousers from ₹2,790, and signature co-ord sets and occasion dresses from ₹3,490 to ₹4,290, delivering accessible boutique luxury with all taxes included.',
-  },
+
 ];
 
 export const SKIN_TONE_FAQS = [
@@ -85,6 +82,10 @@ export const HELP_FAQS = [
 
 export const MEMBERSHIP_FAQS = [
   {
+    q: 'What happens to unused credits?',
+    a: 'If unused, the pieces/credits carry over for a maximum of the next 30 days automatically. Credits cannot be refunded afterward, and there is no refund of the money.',
+  },
+  {
     q: 'What does the Walkin Wardrobe membership include?',
     a: 'Four wardrobe credits every paid month, 48-hour early access to every drop (Premium included), free shipping when 4 or more credit picks ship together, and free studio pickup. One credit takes one shared-pool piece. After 5 consecutive paid months, your 6th month brings one free piece; it repeats every 6 months, and a pause or missed payment starts the count again.',
   },
@@ -106,7 +107,7 @@ export const MEMBERSHIP_FAQS = [
   },
   {
     q: 'I was referred by a friend. Do I get a discount?',
-    a: 'Yes — joining through a friend’s referral link gives ₹150 off your first 2 months. Your friend receives one free piece once your first membership payment is confirmed.',
+    a: "Yes — joining through a friend's referral link gives ₹100 off your first 1 month's subscription. Your friend receives one free piece once your first membership payment is confirmed.",
   },
   {
     q: 'Which pieces can I use credits on?',

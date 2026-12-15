@@ -305,7 +305,7 @@ async function handleGet(req, res) {
             limit,
             offset,
             oneOf(q.status || '', ['', ...ORDER_STATUSES, 'expired'], { field: 'status' }),
-            String(q.q || '').trim().toLowerCase().slice(0, 80),
+            String(q.q || '').trim().replace(/^#/, '').toLowerCase().slice(0, 80),
             showAbandoned,
           ]
         ),
@@ -340,7 +340,7 @@ async function handleGet(req, res) {
           [
             limit,
             offset,
-            String(q.q || '').trim().toLowerCase().slice(0, 80),
+            String(q.q || '').trim().replace(/^#/, '').toLowerCase().slice(0, 80),
             oneOf(q.membership || '', ['', 'none', 'active', 'paused', 'expired', 'cancelled', 'pending_payment', 'payment_failed', 'inactive'], { field: 'membership' }),
             minSpent,
           ]

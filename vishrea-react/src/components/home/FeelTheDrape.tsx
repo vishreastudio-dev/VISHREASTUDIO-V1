@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import type { FeelTheDrapeProps } from './types';
 import './home-sections.css';
 
-// Drone video tour of Vishrea Studio Bengaluru
-const FALLBACK_VIDEO_URL = '/assets/vishrea-drone.mp4';
+// Western wear editorial video
+const FALLBACK_VIDEO_URL = 'https://assets.mixkit.co/videos/preview/mixkit-woman-in-a-white-dress-walking-on-the-beach-42923-large.mp4';
 
 // SVG Icons (Strictly no emojis)
 const VolumeXIcon = () => (
@@ -24,7 +24,7 @@ const Volume2Icon = () => (
 
 export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
   imageUrl = '/assets/studio-storefront.jpg',
-  videoUrl = '/assets/vishrea-drone.mp4',
+  videoUrl = FALLBACK_VIDEO_URL,
 }) => {
   const [isMuted, setIsMuted] = useState(true);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
@@ -76,7 +76,7 @@ export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
           Fewer Pieces. <em>Chosen Properly.</em>
         </h2>
         <p className="vsh-editorial-subtitle">
-          Feel the drape, touch the textures, and discover the craftsmanship behind each curated silhouette.
+          Curated western wear — tailored silhouettes, effortless layers, and modern everyday pieces.
         </p>
       </div>
 
@@ -142,11 +142,11 @@ export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
           </div>
 
           <p className="vsh-primary-para">
-            Vishrea is a boutique womenswear studio in Bengaluru. Most pieces are one-of-one, so our curated edit changes from week to week. We focus on modern silhouettes, rich handloom textures, and thoughtful tailoring.
+            Vishrea is a curated western-wear studio in Bengaluru. Most pieces are one-of-one, so our edit evolves week to week — from tailored tops and dresses to co-ord sets and outerwear.
           </p>
 
           <p className="vsh-secondary-para">
-            Visit our Bengaluru studio for a complimentary 1-on-1 personal styling consultation, or shop online with free studio pickup and flat ₹99 insured courier delivery across India.
+            Visit our Bengaluru studio for a 1-on-1 personal styling consultation — prebook at ₹599. To book, call us at <a href="tel:+916364116567">+91 6364116567</a> or email <a href="mailto:studio@vishreastudio.com">studio@vishreastudio.com</a>.
           </p>
 
           {/* Metadata strip */}

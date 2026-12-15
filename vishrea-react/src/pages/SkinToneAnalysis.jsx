@@ -202,13 +202,19 @@ export const SkinToneAnalysis = () => {
   const matches = result ? matchProducts(products, result, 4) : [];
 
   const colourCard = (x, isLead = false) => (
-    <div key={x[0]} className={`style-colour${isLead ? ' is-lead' : ''}`}>
-      <i style={{ background: x[1] }}></i>
-      <div>
-        <strong>{x[0]}</strong>
-        <small>{x[1]}</small>
+    <Link
+      key={x[0]}
+      to={`/catalogue?colour=${encodeURIComponent(x[0])}`}
+      className={`style-colour${isLead ? ' is-lead' : ''}`}
+      style={{ textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}
+      title={`Shop ${x[0]} pieces`}
+    >
+      <i style={{ background: x[1], height: '48px' }}></i>
+      <div style={{ padding: '8px 10px' }}>
+        <strong style={{ fontSize: '12px' }}>{x[0]}</strong>
+        <small style={{ fontSize: '10.5px' }}>{x[1]}</small>
       </div>
-    </div>
+    </Link>
   );
 
   return (

@@ -603,11 +603,58 @@ select {
 }
 
 .catalogue-hero {
-  padding: 92px 7vw 78px;
+  padding: 56px 7vw 48px;
   background: var(--cream);
   display: flex;
   justify-content: space-between;
-  align-items: end
+  align-items: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.catalogue-hero-categories {
+  flex: 1 1 380px;
+  max-width: 620px;
+}
+
+.catalogue-hero-categories .filter-group {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.catalogue-hero-categories .category-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.catalogue-hero-categories .category-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+
+.catalogue-hero-categories .category-links a:hover {
+  border-color: var(--ink);
+}
+
+.catalogue-hero-categories .category-links a.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+.catalogue-hero-categories .category-links a.active .cat-count {
+  color: rgba(255, 255, 255, 0.75);
 }
 
 .catalogue-hero p:not(.eyebrow) {
@@ -9577,8 +9624,8 @@ textarea[aria-invalid="true"] {
 }
 
 .catalogue-search {
-  flex: 1 1 300px;
-  max-width: 400px;
+  flex: 1 1 420px;
+  max-width: 640px;
 }
 
 .catalogue-search input {

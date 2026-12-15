@@ -182,7 +182,7 @@ export const Wardrobe = () => {
                 )}
               </div>
               <button type="button" className="button button-dark" disabled={Boolean(busy)} onClick={shipBag}>
-                {busy === 'ship' ? 'Working…' : `Ship my bag · ${shipFee ? formatINR(shipFee) : 'free'}`}
+                {busy === 'ship' ? 'Working…' : `Lock in and Ship · ${shipFee ? formatINR(shipFee) : 'Free'}`}
               </button>
             </div>
           )}
@@ -277,7 +277,7 @@ export const Wardrobe = () => {
                               Remove
                             </button>
                           </div>
-                          {!item.credit_eligible && <p className="wardrobe-note">Premium piece — not eligible for credits.</p>}
+                          {!item.credit_eligible && <p className="wardrobe-note">Premium piece, not eligible for credits.</p>}
                           {available.length > 0 && !(item.reward_variant_ids || []).includes(sizeFor(item)) && (
                             <p className="wardrobe-note">This piece is not part of the free-piece selection.</p>
                           )}

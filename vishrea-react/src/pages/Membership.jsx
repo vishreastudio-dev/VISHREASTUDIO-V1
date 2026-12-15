@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { Header, Footer } from '../components/Layout';
@@ -14,7 +14,45 @@ import { MEMBERSHIP_FAQS } from '../content/faqs';
 import { Faq } from '../components/Faq';
 
 const FALLBACK_PLANS = [
-  { months: 2, monthly_price: 1799, list_total: 3598, discount: 0, total: 3598, credits_total: 8, offer: 'Stay 6 months in a row — your 6th month brings 1 free piece' },
+  {
+    id: 'tier-1',
+    name: 'Option 1 · 2 Credits',
+    months: 1,
+    monthly_price: 999,
+    list_total: 999,
+    discount: 0,
+    total: 999,
+    credits_total: 2,
+    credits_per_month: 2,
+    shipping: '₹99 shipping (free on ₹1,499+)',
+    offer: '₹99 shipping applicable; free if cart is ₹1,499 and above.',
+  },
+  {
+    id: 'tier-2',
+    name: 'Option 2 · 3 Credits',
+    months: 1,
+    monthly_price: 1499,
+    list_total: 1499,
+    discount: 0,
+    total: 1499,
+    credits_total: 3,
+    credits_per_month: 3,
+    shipping: 'Free if all bought together, else ₹99',
+    offer: 'Free shipping if all 3 pieces are bought together, else ₹99 per shipping.',
+  },
+  {
+    id: 'tier-3',
+    name: 'Option 3 · 4 Credits',
+    months: 2,
+    monthly_price: 1899,
+    list_total: 3798,
+    discount: 0,
+    total: 3798,
+    credits_total: 8,
+    credits_per_month: 4,
+    shipping: 'Free if all bought together, else ₹99',
+    offer: 'Minimum 2 months lock-in. Includes early access to new drops.',
+  },
 ];
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : null);
 const STATUS_COPY = { active: 'Active', paused: 'Paused', expired: 'Ended', cancelled: 'Cancelled', pending_payment: 'Awaiting payment', inactive: 'Not a member yet', payment_failed: 'Payment failed' };
@@ -51,8 +89,9 @@ export const Membership = () => {
   const publicPricing = useApi('/api/content', { enabled: !user, maxAge: 60_000 });
   const membership = data?.membership || { status: 'inactive', credits_balance: 0 };
   const billing = data?.billing || null;
-  const plans = data?.pricing?.plans || publicPricing.data?.membership_plans || FALLBACK_PLANS;
-  const plan = plans[0];
+  const [selectedPlanIdx, setSelectedPlanIdx] = useState(2);
+  const plans = FALLBACK_PLANS;
+  const plan = plans[selectedPlanIdx] || plans[0];
   const [msg, setMsg] = useState({ tone: 'info', text: '' });
   const [localPay, setLocalPay] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -64,14 +103,29 @@ export const Membership = () => {
 
   usePageSeo({ breadcrumbs: [{ name: 'Home', url: '/' }, { name: 'Membership', url: '/membership' }], schema: faqSchema(absoluteUrl('/membership'), MEMBERSHIP_FAQS) });
 
-  const action = useMutation(async (name) => {
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) return;
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.async = true;
+    document.head.appendChild(s);
+  }, []);
+
+  const action = useMutation(async (name, overridePlan) => {
     setMsg({ tone: 'info', text: '' });
     if (name === 'activate' || name === 'recover') {
       if (!user) {
         navigate('/login?next=/membership');
         return;
       }
-      const start = await api('/api/membership', { method: 'POST', body: name === 'recover' ? { action: 'recover' } : { action: 'start_checkout', months: upfrontMonths } });
+      const chosenPlan = overridePlan || plan;
+      const start = await api('/api/membership', {
+        method: 'POST',
+        body: name === 'recover'
+          ? { action: 'recover' }
+          : { action: 'start_checkout', months: chosenPlan?.months || upfrontMonths, plan_id: chosenPlan?.id },
+      });
       let d;
       try {
         d = await payAndConfirm(start, start.razorpay.description);
@@ -126,7 +180,7 @@ export const Membership = () => {
         : name === 'resume' ? 'Membership resumed.' : 'Membership cancelled. Pieces in your Wardrobe Bag will still ship.',
     });
   });
-  const handleAction = (name) => action.run(name).catch((err) => { setMsg({ tone: 'error', text: err.message }); reload(); });
+  const handleAction = (name, overridePlan) => action.run(name, overridePlan).catch((err) => { setMsg({ tone: 'error', text: err.message }); reload(); });
 
   const isActive = membership.status === 'active';
   const isPaused = membership.status === 'paused';
@@ -140,12 +194,10 @@ export const Membership = () => {
   const credits = data?.credits?.available ?? membership.credits_balance ?? 0;
   const offerText = plan.offer ? plan.offer.replace(/\s+—\s+/g, ': ') : null;
   const included = [
-    ['Four credits a month', 'Each credit is good for one piece from the shared rail, whatever its price. New credits arrive at the start of every paid month and last 60 days, so you never hold more than 8. Premium pieces aren’t available on credits.'],
-    ['First look at new drops', 'You can shop every new drop, Premium pieces included, 48 hours before anyone else.'],
-    ['Your Wardrobe Bag', 'Pieces you pick with credits are yours straight away and wait in your Wardrobe Bag. Ship 4 or more together for free, or fewer for ₹99. Collecting from the studio is always free.'],
-    ['A free piece in month six', 'Pay for five months in a row and your sixth month comes with one free piece. It repeats every six months. A pause or a missed payment restarts the count.'],
-    ['How billing works', `You pay for the first ${upfrontMonths} months when you join, then ${formatINR(monthly)} a month by UPI Autopay. If a payment fails we try again 3 times over 5 days and hold your credits until it goes through. If every try fails, your membership is paused, not cancelled.`],
-    ['Pausing and cancelling', `You can pause for a month once every six months, with no charge and no new credits while you’re away. You can cancel any time after the first ${upfrontMonths} months; unused credits lapse.`],
+    ['Monthly credits', 'Each credit is good for one piece from the shared rail. Choose 2, 3, or 4 credits per month. Unused credits carry over for a maximum of the next 30 days automatically; they cannot be refunded afterward and there is no refund of the money.'],
+    ['Early access to new drops', 'Option 3 members get early access to every new drop, including Premium pieces, before anyone else.'],
+    ['Shipping benefits', 'Option 1: ₹99 shipping (free on ₹1,499+). Option 2 & 3: free shipping when you ship all your monthly pieces together, or ₹99 otherwise. Studio pickup in Bengaluru is always free.'],
+    ['How billing works', `You pay for the first ${upfrontMonths} ${upfrontMonths > 1 ? 'months' : 'month'} when you join, then ${formatINR(monthly)} a month by UPI Autopay. Option 3 has a minimum 2-month lock-in.`],
   ];
 
   return (
@@ -234,6 +286,67 @@ export const Membership = () => {
             </aside>
           </div>
         </section>
+
+        {!running && canBuy && (
+          <section className="mship-section" aria-label="Membership plans">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
+              {plans.map((p, idx) => {
+                const isSelected = idx === selectedPlanIdx;
+                const badge = idx === 1 ? 'POPULAR' : idx === 2 ? 'BEST VALUE' : null;
+                return (
+                  <div
+                    key={p.id || idx}
+                    style={{
+                      border: isSelected ? '2px solid var(--ink, #1a1719)' : '1px solid var(--line, #e2dcd7)',
+                      borderRadius: 12,
+                      padding: 24,
+                      background: isSelected ? '#faf8f6' : '#fff',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      gap: 16,
+                      position: 'relative',
+                    }}
+                  >
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                        <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.04em' }}>{p.name}</span>
+                        {badge && (
+                          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', padding: '3px 8px', borderRadius: 999, background: 'var(--ink, #1a1719)', color: '#fff' }}>
+                            {badge}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 28, fontWeight: 600, marginBottom: 4 }}>
+                        {formatINR(p.monthly_price)} <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--muted, #666)' }}>/ month</span>
+                      </div>
+                      <p style={{ fontSize: 12.5, color: 'var(--muted, #666)', margin: '0 0 16px' }}>{p.offer}</p>
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 13 }}>
+                        <li>✓ {p.credits_per_month} credits per month</li>
+                        <li>✓ {p.shipping}</li>
+                        <li>✓ Unused credits carry over up to 30 days</li>
+                        {idx === 2 && <li>✓ Early access to new drops</li>}
+                        {idx === 2 && <li>✓ Minimum 2 months lock-in</li>}
+                      </ul>
+                    </div>
+                    <button
+                      type="button"
+                      className={isSelected ? 'mship-button' : 'button button-outline'}
+                      style={{ width: '100%', padding: '11px 16px', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase' }}
+                      disabled={action.pending}
+                      onClick={() => {
+                        setSelectedPlanIdx(idx);
+                        handleAction('activate', p).catch(() => {});
+                      }}
+                    >
+                      {!user ? 'Sign in to join' : `Choose ${p.name.split('·')[0].trim()}`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {user && (
           <section className="mship-section">

@@ -343,188 +343,108 @@ export const StyleInMotion: React.FC<StyleInMotionProps> = ({
         </div>
       </div>
 
-      {/* 3D Arc of Five Vertical Reel Cards */}
-      <ArcEngine
-        items={reels}
-        activeIndex={activeIdx}
-        onChange={(idx) => {
-          setActiveIdx(idx);
-          setProgress(0);
-          setInlinePlayingId(null);
+      {/* Clean Horizontal Reel Strip (distinct from Categories arc) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          gap: '18px',
+          maxWidth: '1200px',
+          margin: '28px auto 0',
+          padding: '0 24px',
         }}
-        gap={200}
-        lift={10}
-        rot={7}
-        fade={0.15}
-        blur={false}
-        centreScale={1.08}
-        stageHeight={500}
-        ariaLabel="Reels 3D carousel"
-        onItemClick={(item) => handlePlayItem(item)}
-        renderItem={(reel, k, { isActive }) => {
-          const isInlinePlaying = isActive && inlinePlayingId === reel.id;
-
-          if (isInlinePlaying) {
-            return (
-              <div
-                className="vishrea-reel-card is-playing"
-                style={{
-                  border: '2px solid rgba(201, 152, 74, 0.95)',
-                }}
-              >
-                <div className="vishrea-reel-inline-player">
-                  {reel.isInstagram && reel.embedUrl ? (
-                    <iframe
-                      src={reel.embedUrl}
-                      title={reel.title || 'Instagram reel'}
-                      allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                      scrolling="no"
-                      className="vishrea-reel-iframe"
-                    />
-                  ) : reel.videoUrl ? (
-                    <video
-                      src={reel.videoUrl}
-                      autoPlay
-                      controls
-                      playsInline
-                      className="vishrea-reel-inline-video"
-                    />
-                  ) : (
-                    <img
-                      src={reel.thumbnailUrl}
-                      alt={`${reel.title} — Curated Bengaluru Womenswear, Vishrea Studio`}
-                      className="vishrea-reel-cover-img"
-                      width="280"
-                      height="498"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
-                  <button
-                    type="button"
-                    className="vishrea-reel-stop-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setInlinePlayingId(null);
-                    }}
-                    aria-label="Close video and return to cover"
-                    title="Close"
-                  >
-                    <CloseIcon />
-                  </button>
-                </div>
-              </div>
-            );
-          }
-
+      >
+        {reels.slice(0, 4).map((reel, idx) => {
+          const isInline = inlinePlayingId === reel.id;
           return (
             <div
-              className="vishrea-reel-card"
+              key={reel.id || idx}
+              onClick={() => {
+                setActiveIdx(idx);
+                if (reel.isInstagram && reel.embedUrl) {
+                  setFullscreenReel(reel);
+                } else {
+                  setInlinePlayingId(isInline ? null : reel.id);
+                }
+              }}
               style={{
-                border: isActive ? '2px solid rgba(201, 152, 74, 0.7)' : '1px solid rgba(255, 255, 255, 0.15)',
+                position: 'relative',
+                aspectRatio: '9 / 16',
+                borderRadius: '16px',
+                overflow: 'hidden',
+                background: '#1a1719',
+                cursor: 'pointer',
+                boxShadow: '0 10px 28px rgba(0,0,0,0.09)',
+                transition: 'transform 0.25s ease, box-shadow 0.25s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-4px)';
+                e.currentTarget.style.boxShadow = '0 16px 36px rgba(0,0,0,0.16)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 10px 28px rgba(0,0,0,0.09)';
               }}
             >
-              {/* Real Cover Image: guaranteed fallback to prevent any transparency */}
-              <img
-                src={reel.thumbnailUrl}
-                alt={`${reel.title} — Curated Bengaluru Womenswear Silhouette, Vishrea Studio`}
-                className="vishrea-reel-cover-img"
-                width="280"
-                height="498"
-                loading="lazy"
-                decoding="async"
-                onError={(e) => {
-                  const target = e.currentTarget;
-                  const fallback = DEFAULT_REELS[k % DEFAULT_REELS.length].thumbnailUrl;
-                  if (target.src !== fallback) {
-                    target.src = fallback;
-                  }
-                }}
-              />
-
-              {/* If it's a real uploaded customer video and active, play it muted inside the card */}
-              {isActive && reel.videoUrl && !reel.isInstagram && (
+              {isInline && (reel.videoUrl || reel.video_url) ? (
                 <video
-                  src={reel.videoUrl}
+                  src={reel.videoUrl || reel.video_url}
                   autoPlay
-                  muted
                   loop
                   playsInline
-                  preload="none"
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    zIndex: 0,
-                  }}
+                  controls
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
-              )}
-
-              {/* Center card shows play button */}
-              {isActive && (
-                <button
-                  type="button"
-                  className="vishrea-reel-play-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handlePlayItem(reel);
-                  }}
-                  aria-label={reel.isInstagram && !reel.videoUrl ? `Play ${reel.title} here` : `Play ${reel.title} here`}
-                  title="Play"
-                >
-                  {reel.isInstagram && !reel.videoUrl ? (
-                    <InstagramIcon size={24} />
-                  ) : (
-                    <PlayIcon size={24} />
-                  )}
-                </button>
-              )}
-
-              {/* Reel Content Details */}
-              <div className="vishrea-reel-content">
-                <div className="vishrea-reel-eyebrow">
-                  <span>
-                    {reel.isInstagram
-                      ? (reel.categoryTag?.includes('STORY') ? 'STORY' : 'REEL')
-                      : (reel.categoryTag === 'CUSTOMER FEEDBACK' ? 'CUSTOMER' : 'REEL')} 0{reel.reelNumber}
-                  </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-                    {reel.isInstagram && <InstagramIcon size={12} />}
-                    <span>{reel.duration}</span>
-                  </span>
-                </div>
-
-                <div
-                  style={{
-                    fontSize: '0.62rem',
-                    letterSpacing: '0.14em',
-                    textTransform: 'uppercase',
-                    color: 'rgba(255, 255, 255, 0.85)',
-                    marginBottom: '4px',
-                  }}
-                >
-                  {reel.categoryTag}
-                </div>
-
-                <h3 className="vishrea-reel-title">{reel.title}</h3>
-                <div className="vishrea-reel-loc">{reel.location}</div>
-
-                {/* Gold Progress Bar on Centre Card */}
-                {isActive && (
-                  <div className="vishrea-reel-progress">
-                    <div
-                      className="vishrea-reel-progress-fill"
-                      style={{ width: `${progress}%` }}
-                    />
+              ) : (
+                <>
+                  <img
+                    src={reel.thumbnailUrl || reel.imageUrl || reel.poster_url || reel.thumbnail_url || '/assets/ig-reel-dd653r.jpg'}
+                    alt={reel.title || 'Vishrea Studio Reel'}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background: 'linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.1) 45%, transparent 100%)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                      padding: '14px',
+                      color: '#fff',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                      <span style={{ background: 'rgba(0,0,0,0.55)', padding: '4px 8px', borderRadius: '999px' }}>REEL</span>
+                      {reel.duration && <span style={{ opacity: 0.85 }}>{reel.duration}</span>}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1 }}>
+                      <span
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: '50%',
+                          background: 'rgba(255,255,255,0.92)',
+                          color: '#1a1719',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <PlayIcon size={16} />
+                      </span>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 600, lineHeight: 1.25 }}>{reel.title || 'Vishrea Studio'}</div>
+                      <div style={{ fontSize: '11px', opacity: 0.8, marginTop: '2px' }}>{reel.handle || '@vishrea.studio'}</div>
+                    </div>
                   </div>
-                )}
-              </div>
+                </>
+              )}
             </div>
           );
-        }}
-      />
+        })}
+      </div>
 
       {/* Fullscreen Video Player Modal */}
       <AnimatePresence>

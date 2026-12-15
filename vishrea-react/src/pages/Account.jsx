@@ -395,19 +395,6 @@ export const Account = () => {
               <StudioOffers offers={myOffers} onApplyCode={handleApplyOffer} />
               <ProfileForm profile={account.data?.profile} user={user} notifications={account.data?.notifications} onSaved={account.reload} />
               <SizeProfilesSection />
-              <Wearers wearers={account.data?.wearers || []} max={account.data?.max_wearers || 5} onChange={account.reload} />
-              <div className="account-panel" id="colour">
-                <h2>Colour profile</h2>
-                {colour ? (
-                  <>
-                    <p><strong>{colour.season || colour.undertone}</strong>{colour.season ? ` · ${colour.undertone} undertone` : ''} · saved {new Date(colour.created_at).toLocaleDateString('en-IN')}</p>
-                    <div className="swatch-row">{(colour.palette || []).map((hex) => <i key={hex} style={{ background: hex }} title={hex} />)}</div>
-                    {colour.season && <Link className="text-link" to={`/catalogue?colour_season=${encodeURIComponent(colour.season)}`}>Shop pieces in {colour.season} →</Link>}
-                  </>
-                ) : (
-                  <p className="fine">No saved colour profile yet. <Link to="/skin-tone">Find your colours</Link> — your photo never leaves your device.</p>
-                )}
-              </div>
             </>
           )}
 

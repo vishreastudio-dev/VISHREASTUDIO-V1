@@ -48,10 +48,52 @@ const DEFAULT_CATEGORIES: CategoryItem[] = [
   },
   {
     slug: 'party-dresses',
-    name: 'Occasion & Party Wear',
+    name: 'Party Dresses',
     tagline: 'STARTING ₹2,100 • ELEGANT DRAPES',
     cls: 'cat-party',
     image: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=82',
+  },
+  {
+    slug: 'skirts',
+    name: 'Skirts',
+    tagline: 'FORMAL • CASUAL',
+    cls: 'cat-dresses',
+    image: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    slug: 'crop-tops',
+    name: 'Crop Tops',
+    tagline: 'EVERYDAY • STATEMENT',
+    cls: 'cat-tops',
+    image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    slug: 'sweaters',
+    name: 'Sweaters',
+    tagline: 'SOFT KNITS • LAYERING',
+    cls: 'cat-coord',
+    image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    slug: 'long-coats-shrugs',
+    name: 'Long Coats & Shrugs',
+    tagline: 'TAILORED OUTERWEAR',
+    cls: 'cat-pants',
+    image: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    slug: 'sweatshirts-hoodies',
+    name: 'Sweatshirts & Hoodies',
+    tagline: 'RELAXED • STUDIO',
+    cls: 'cat-party',
+    image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85',
+  },
+  {
+    slug: 'cardigans',
+    name: 'Cardigans',
+    tagline: 'BUTTONED • COZY',
+    cls: 'cat-tops',
+    image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=900&q=85',
   },
 ];
 

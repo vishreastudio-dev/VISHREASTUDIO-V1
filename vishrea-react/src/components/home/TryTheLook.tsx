@@ -237,11 +237,12 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
 
     const availableProducts = products && products.length > 0 ? products : FALLBACK_NEW_ARRIVALS;
     const piecesPerLook = Math.min(6, availableProducts.length);
+    const featuredProducts = availableProducts.slice(0, 8);
 
-    return LOOK_NAMES.map((name, lookIdx) => {
+    return featuredProducts.map((featuredProd, lookIdx) => {
       // Pick distinct real products from New Arrivals for each curated look
       const pieces: LookPiece[] = Array.from({ length: piecesPerLook }, (_, pieceOffset) => {
-        const prodIndex = (lookIdx * 2 + pieceOffset) % availableProducts.length;
+        const prodIndex = (lookIdx + pieceOffset) % availableProducts.length;
         const prod = availableProducts[prodIndex];
 
         return {
@@ -255,11 +256,16 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
         };
       });
 
+      const featuredImage =
+        featuredProd.image_url ||
+        (Array.isArray(featuredProd.images) ? featuredProd.images[0] : null) ||
+        MODEL_LOOK_PHOTOS[lookIdx % MODEL_LOOK_PHOTOS.length];
+
       return {
         id: `look-${lookIdx + 1}`,
-        name,
-        tagline: 'Styled head to toe in Bengaluru',
-        modelImage: MODEL_LOOK_PHOTOS[lookIdx % MODEL_LOOK_PHOTOS.length],
+        name: featuredProd.name || LOOK_NAMES[lookIdx % LOOK_NAMES.length],
+        tagline: featuredProd.category || 'Styled head to toe in Bengaluru',
+        modelImage: featuredImage,
         pieces,
       };
     });
@@ -311,12 +317,7 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
   const handleAddPiece = (piece: LookPiece, e: React.MouseEvent) => {
     e.stopPropagation();
     onAddToBag?.(piece, e);
-
-    // Visual feedback
     setAddedLookup((prev) => ({ ...prev, [piece.id]: true }));
-    setTimeout(() => {
-      setAddedLookup((prev) => ({ ...prev, [piece.id]: false }));
-    }, 1200);
   };
 
   const handleShopLook = (e: React.MouseEvent) => {

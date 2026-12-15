@@ -31,7 +31,7 @@ const SearchIcon = () => (
 
 const NAV = [
   ['/catalogue', 'Shop'],
-  ['/catalogue/dresses', 'Dresses'],
+  ['/catalogue?collection=premium', 'Premium'],
   ['/membership', 'Membership'],
   ['/skin-tone', 'Find your colours'],
   ['/gifting', 'Gifting'],
@@ -106,7 +106,7 @@ export const Header = () => {
         <div className="announcement">
           <span className="announcement-pickup">Free studio pickup in Bengaluru</span>
           <span className="announcement-sep" aria-hidden="true"> · </span>
-          <span className="announcement-delivery">₹99 delivery across India</span>
+          <span className="announcement-delivery">₹99 delivery across India · Free delivery above ₹1,000</span>
         </div>
       )}
       <header className="site-header">

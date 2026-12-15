@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { InlineMessage } from './Status';
 
@@ -6,6 +7,9 @@ const DEFAULT_PROFILE_FORM = {
   id: null,
   name: '',
   relationship: 'friend',
+  birthday: '',
+  colour_season: '',
+  colour_palette: null,
   is_primary: false,
   size_standard: 'India',
   clothing_size: 'M',
@@ -46,10 +50,17 @@ export function SizeProfilesSection() {
   const [saving, setSaving] = useState(false);
 
   const startCreate = () => {
+    if (Array.isArray(sizeProfiles) && sizeProfiles.length >= 5) {
+      setMsg({ tone: 'error', text: 'You can create up to 5 wearer profiles.' });
+      return;
+    }
     setForm({
       ...DEFAULT_PROFILE_FORM,
       name: '',
       relationship: 'friend',
+      birthday: '',
+      colour_season: '',
+      colour_palette: null,
       is_primary: false,
     });
     setShowMeasurements(false);
@@ -62,6 +73,9 @@ export function SizeProfilesSection() {
       id: p.id,
       name: p.name || '',
       relationship: p.relationship || 'friend',
+      birthday: p.birthday || '',
+      colour_season: p.colour_season || '',
+      colour_palette: p.colour_palette || null,
       is_primary: Boolean(p.is_primary),
       size_standard: p.size_standard || 'India',
       clothing_size: p.clothing_size || 'M',
@@ -92,7 +106,7 @@ export function SizeProfilesSection() {
   const handleSave = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      setMsg({ tone: 'error', text: 'Please enter a name for this size profile.' });
+      setMsg({ tone: 'error', text: 'Please enter a name for this wearer profile.' });
       return;
     }
 
@@ -104,7 +118,7 @@ export function SizeProfilesSection() {
         name: form.name.trim(),
         custom_size: form.clothing_size === 'Custom' ? form.custom_size : null,
       });
-      setMsg({ tone: 'success', text: `Size profile "${form.name}" saved.` });
+      setMsg({ tone: 'success', text: `Wearer profile "${form.name}" saved.` });
       setEditing(null);
     } catch (err) {
       setMsg({ tone: 'error', text: err.message || 'Could not save profile' });
@@ -137,20 +151,20 @@ export function SizeProfilesSection() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
         <div>
           <h2 style={{ fontFamily: 'Georgia, serif', fontSize: 22, margin: '0 0 6px', fontWeight: 400 }}>
-            My Size Profiles
+            Wearer Profiles
           </h2>
           <p style={{ color: 'var(--muted, #666)', fontSize: 13, margin: 0 }}>
-            Curate collections by clothing size. Create separate profiles to shop for friends & family.
+            Curate collections by clothing size &amp; colour profile. Up to 5 wearer profiles per account.
           </p>
         </div>
-        {!editing && (
+        {!editing && profilesList.length < 5 && (
           <button
             type="button"
             className="button button-outline"
             style={{ fontSize: 11, padding: '8px 16px', letterSpacing: '0.08em', textTransform: 'uppercase' }}
             onClick={startCreate}
           >
-            + Add Shopping Profile
+            + Add Wearer Profile
           </button>
         )}
       </div>
@@ -172,7 +186,7 @@ export function SizeProfilesSection() {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontFamily: 'Georgia, serif', fontSize: 18, margin: 0, fontWeight: 400 }}>
-              {editing === 'new' ? 'New Size Profile' : `Edit: ${form.name}`}
+              {editing === 'new' ? 'New Wearer Profile' : `Edit: ${form.name}`}
             </h3>
             <button
               type="button"
@@ -208,6 +222,7 @@ export function SizeProfilesSection() {
                 style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--line, #dcd4ce)', background: '#fff', fontSize: 13 }}
               >
                 <option value="self">Self (My Wardrobe)</option>
+                <option value="daughter">Daughter</option>
                 <option value="friend">Friend</option>
                 <option value="sister">Sister</option>
                 <option value="mother">Mother</option>
@@ -215,6 +230,17 @@ export function SizeProfilesSection() {
                 <option value="family">Family</option>
                 <option value="other">Other</option>
               </select>
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 600, marginBottom: 4 }}>
+                Birthday
+              </label>
+              <input
+                type="date"
+                value={form.birthday}
+                onChange={(e) => setForm({ ...form, birthday: e.target.value })}
+                style={{ width: '100%', padding: '10px 12px', border: '1px solid var(--line, #dcd4ce)', background: '#fff', fontSize: 13 }}
+              />
             </div>
           </div>
 
@@ -267,6 +293,24 @@ export function SizeProfilesSection() {
                 <option value="Custom">Custom / Other</option>
               </select>
             </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, padding: '12px 14px', border: '1px solid var(--line, #dcd4ce)', background: '#fff' }}>
+            <div>
+              <span style={{ display: 'block', fontSize: 10.5, letterSpacing: '0.1em', textTransform: 'uppercase', fontWeight: 600, marginBottom: 2 }}>
+                Colour Profile
+              </span>
+              <span style={{ fontSize: 13, color: 'var(--muted, #666)' }}>
+                {form.colour_season ? `Saved season: ${form.colour_season}` : 'No colour profile saved yet (only colours are saved, not your photo).'}
+              </span>
+            </div>
+            <Link
+              to={`/skin-tone?profileId=${form.id || 'new'}`}
+              className="button button-outline"
+              style={{ fontSize: 11, padding: '7px 14px', letterSpacing: '0.08em', textTransform: 'uppercase' }}
+            >
+              Find my colours →
+            </Link>
           </div>
 
           {form.clothing_size === 'Custom' && (

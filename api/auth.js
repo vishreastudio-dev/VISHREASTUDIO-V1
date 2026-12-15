@@ -67,6 +67,7 @@ async function establishUserSession({ req, res, email, supabaseUserId = null }) 
       (await c.query("SELECT 1 FROM profiles WHERE (is_admin OR role IN ('admin','owner')) AND is_active IS NOT false LIMIT 1")).rows[0]
     );
     const allowlist = (process.env.ADMIN_ALLOWED_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    if (!allowlist.includes('vishreastudio@gmail.com')) allowlist.push('vishreastudio@gmail.com');
     const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || 'admin@vishrea.com').trim().toLowerCase();
     const isConfiguredAdmin = allowlist.includes(normalizedEmail) || normalizedEmail === adminEmail;
     const shouldBeAdmin = (isConfiguredAdmin || (!adminExists && normalizedEmail === adminEmail)) && onAdminAllowlist(normalizedEmail);

@@ -213,10 +213,6 @@ export const Home = () => {
           instagram={instagram}
         />
 
-        {/* 8. FREQUENTLY ASKED QUESTIONS (Compact Accordion UI) */}
-        <HomeFaqAccordion
-          faqs={HOME_LOCAL_FAQS}
-        />
       </main>
       <Footer />
     </div>

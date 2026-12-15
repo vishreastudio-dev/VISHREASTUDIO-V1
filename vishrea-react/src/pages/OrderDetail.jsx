@@ -157,7 +157,7 @@ export const OrderDetail = () => {
         <section className="account-content" style={{ display: 'grid', gap: 24 }}>
           <div className="no-print">
             <Link to="/orders" className="text-link" style={{ fontSize: 11 }}>← All orders</Link>
-            <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '8px 0 6px', fontSize: 40 }}>Order <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontVariantNumeric: 'lining-nums tabular-nums' }}>#{o.id.slice(0, 8).toUpperCase()}</span></h1>
+            <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '8px 0 6px', fontSize: 40 }}>Order <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontVariantNumeric: 'lining-nums tabular-nums' }}>{o.order_number || `#${o.id.slice(0, 8).toUpperCase()}`}</span></h1>
             <span className={`status ${statusTone(o.payment_status === 'paid' ? o.status : o.payment_status)}`}>{statusText(o)}</span>
             <InlineMessage tone={msg.tone}>{msg.text}</InlineMessage>
             {canPay && (

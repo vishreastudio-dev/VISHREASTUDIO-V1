@@ -3713,11 +3713,66 @@ function AdminStudio({ section }) {
                 </select>
               </div>
               <div className="field">
-                <label htmlFor="p-credit">Membership credits</label>
-                <select id="p-credit" value={activeItem.credit_eligible === false ? 'no' : 'yes'} onChange={(e) => setActiveItem({ ...activeItem, credit_eligible: e.target.value === 'yes' })}>
-                  <option value="yes">Can be taken with a credit (unless badge is Premium)</option>
-                  <option value="no">Cannot be taken with a credit</option>
-                </select>
+                <span className="field-label">Product Access Type</span>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginTop: 4 }}>
+                  <label
+                    style={{
+                      border: activeItem.credit_eligible !== false ? '1.5px solid var(--ink, #1a1719)' : '1px solid var(--line, #e2dcd7)',
+                      background: activeItem.credit_eligible !== false ? '#faf8f6' : '#fff',
+                      padding: '10px 12px',
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      gap: 8,
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="product-access-type"
+                      checked={activeItem.credit_eligible !== false}
+                      onChange={() => setActiveItem({ ...activeItem, credit_eligible: true })}
+                      style={{ marginTop: 3 }}
+                    />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 13 }}>Regular – Membership Eligible</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--muted, #666)', marginTop: 2 }}>
+                        Available for direct purchase and eligible membership redemption.
+                      </div>
+                    </div>
+                  </label>
+                  <label
+                    style={{
+                      border: activeItem.credit_eligible === false ? '1.5px solid var(--ink, #1a1719)' : '1px solid var(--line, #e2dcd7)',
+                      background: activeItem.credit_eligible === false ? '#faf8f6' : '#fff',
+                      padding: '10px 12px',
+                      borderRadius: 6,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      gap: 8,
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="product-access-type"
+                      checked={activeItem.credit_eligible === false}
+                      onChange={() => setActiveItem({ ...activeItem, credit_eligible: false })}
+                      style={{ marginTop: 3 }}
+                    />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: 13 }}>Premium – Direct Purchase Only</div>
+                      <div style={{ fontSize: 11.5, color: 'var(--muted, #666)', marginTop: 2 }}>
+                        Available for direct purchase only. Membership credits cannot be used.
+                      </div>
+                    </div>
+                  </label>
+                </div>
+                {Number(activeItem.price_inr || 0) > 0 && (
+                  <small style={{ display: 'block', marginTop: 6, color: 'var(--muted, #666)' }}>
+                    Suggested classification: <strong>{Number(activeItem.price_inr) >= 2500 ? 'Premium' : 'Regular'}</strong> (based on ₹2,500 threshold; you control the final selection).
+                  </small>
+                )}
               </div>
               <div className="field">
                 <span className="field-label" id="p-reward-label">Free-piece reward</span>

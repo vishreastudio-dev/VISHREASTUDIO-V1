@@ -152,11 +152,11 @@ export const Cart = () => {
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', margin: '8px 0 16px', fontSize: '14px' }}>
               <span>Shipping (estimate)</span>
-              <strong>{formatINR(cartEstimate?.shipping ?? 99)}</strong>
+              <strong>{(cartEstimate?.subtotal ?? estimatedSubtotal) >= 1499 ? 'Free' : formatINR(cartEstimate?.shipping ?? 99)}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '16px 0', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)', fontSize: '18px', marginBottom: '8px' }}>
               <span>Estimated total</span>
-              <strong>{formatINR(cartEstimate?.total ?? estimatedSubtotal + 99)}</strong>
+              <strong>{formatINR((cartEstimate?.subtotal ?? estimatedSubtotal) >= 1499 ? (cartEstimate?.subtotal ?? estimatedSubtotal) - (cartEstimate?.offer_discount ?? 0) : (cartEstimate?.total ?? estimatedSubtotal + 99))}</strong>
             </div>
             <p style={{ fontSize: 11, color: 'var(--muted)', margin: '0 0 18px' }}>Prices include GST. The final amount is confirmed on the next step.</p>
             <button
