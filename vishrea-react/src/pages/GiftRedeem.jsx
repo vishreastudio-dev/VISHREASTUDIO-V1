@@ -46,29 +46,110 @@ export const GiftRedeem = () => {
   return (
     <div>
       <Header />
-      <main id="main-content" className="prose-page">
-        <h1>Redeem your gift</h1>
-        {done ? (
-          <div role="status">
-            <p className="lead">Your Walkin Wardrobe membership is active until {new Date(done.paid_through).toLocaleDateString('en-IN', { dateStyle: 'long' })}.</p>
-            <p>{done.credits_balance} credits are ready to use.</p>
-            <Link className="button button-dark" to="/membership">See your membership</Link>
-          </div>
-        ) : !authReady ? null : !user ? (
-          <div>
-            <p className="lead">Sign in or create your account to activate the gift. Your gift link is kept in this browser tab.</p>
-            <Link className="button button-dark" to="/login?next=/gift/redeem">Sign in to redeem</Link>
-          </div>
-        ) : (
-          <form onSubmit={redeem} className="checkout-form">
-            <label>
-              Gift code
-              <input value={token} onChange={(e) => setToken(e.target.value)} autoComplete="off" spellCheck={false} maxLength={64} required />
-            </label>
-            <button className="button button-dark" disabled={busy || !token.trim()}>{busy ? 'Activating…' : 'Activate membership'}</button>
-            <InlineMessage tone={msg.tone}>{msg.text}</InlineMessage>
-          </form>
-        )}
+      <main id="main-content" className="vs-page-shell">
+        <nav aria-label="Breadcrumb" className="breadcrumb-nav">
+          <Link to="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <Link to="/gifting">Gifting</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Redeem gift</span>
+        </nav>
+
+        <div className="vs-page-hero vs-enter">
+          <p className="eyebrow">Gift Activation</p>
+          <h1>Redeem your gift.</h1>
+          <p className="lead">
+            Activate your gifted Walkin Wardrobe membership using the private code from your gift email or link.
+          </p>
+        </div>
+
+        <div className="vs-gift-redeem-grid vs-enter">
+          <section className="vs-card" aria-label="Gift redemption form">
+            {done ? (
+              <div role="status" style={{ display: 'grid', gap: 14 }}>
+                <p className="eyebrow" style={{ color: 'var(--vs-gold)', margin: 0 }}>Activated</p>
+                <h2 style={{ fontFamily: 'var(--vs-font-serif)', fontSize: 32, fontWeight: 400, margin: 0 }}>
+                  Welcome to Walkin Wardrobe.
+                </h2>
+                <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--vs-muted)', margin: 0 }}>
+                  Your membership is active until{' '}
+                  <strong style={{ color: 'var(--vs-charcoal)' }}>
+                    {new Date(done.paid_through).toLocaleDateString('en-IN', { dateStyle: 'long' })}
+                  </strong>
+                  . You have <strong style={{ color: 'var(--vs-charcoal)' }}>{done.credits_balance} credits</strong> ready to use.
+                </p>
+                <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', paddingTop: 8 }}>
+                  <Link className="button button-dark" to="/membership">See your membership</Link>
+                  <Link className="button button-outline" to="/catalogue">Browse the collection</Link>
+                </div>
+              </div>
+            ) : !authReady ? (
+              <p style={{ fontSize: 14, color: 'var(--vs-muted)', margin: 0 }}>Checking your session…</p>
+            ) : !user ? (
+              <div style={{ display: 'grid', gap: 16 }}>
+                <h2 style={{ fontFamily: 'var(--vs-font-serif)', fontSize: 28, fontWeight: 400, margin: 0 }}>
+                  Sign in to activate your gift.
+                </h2>
+                <p style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--vs-muted)', margin: 0 }}>
+                  Sign in or create your Vishrea Studio account to attach this gift membership to your wardrobe. Your gift link stays safely stored in this browser tab.
+                </p>
+                <Link className="button button-dark" to="/login?next=/gift/redeem" style={{ justifySelf: 'start' }}>
+                  Sign in to redeem
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={redeem} className="checkout-form" style={{ gap: 16 }}>
+                <label style={{ display: 'grid', gap: 8, fontSize: 12, fontWeight: 500, color: 'var(--vs-charcoal)' }}>
+                  Gift code
+                  <input
+                    value={token}
+                    onChange={(e) => setToken(e.target.value)}
+                    placeholder="Paste your private gift code"
+                    autoComplete="off"
+                    spellCheck={false}
+                    maxLength={64}
+                    required
+                    className="vs-auth-input"
+                  />
+                </label>
+                <button className="button button-dark" disabled={busy || !token.trim()} style={{ justifySelf: 'start' }}>
+                  {busy ? 'Activating…' : 'Activate membership'}
+                </button>
+                <InlineMessage tone={msg.tone}>{msg.text}</InlineMessage>
+              </form>
+            )}
+          </section>
+
+          <aside className="vs-card" style={{ background: 'var(--vs-cream)' }} aria-label="How gift redemption works">
+            <p className="eyebrow" style={{ color: 'var(--vs-gold)', marginBottom: 14 }}>How it works</p>
+            <div className="vs-gift-steps">
+              <div className="vs-gift-step">
+                <span className="vs-gift-step-num">1</span>
+                <div>
+                  <strong>Open your private link</strong>
+                  <span>Your code fills in automatically from the gift email link, or you can paste it directly.</span>
+                </div>
+              </div>
+              <div className="vs-gift-step">
+                <span className="vs-gift-step-num">2</span>
+                <div>
+                  <strong>Sign in to your account</strong>
+                  <span>Use your email to receive a one-time code so the gift attaches securely to your wardrobe.</span>
+                </div>
+              </div>
+              <div className="vs-gift-step">
+                <span className="vs-gift-step-num">3</span>
+                <div>
+                  <strong>Activate &amp; start choosing</strong>
+                  <span>Your prepaid credits appear immediately with no autopay required.</span>
+                </div>
+              </div>
+            </div>
+            <p style={{ fontSize: 12, color: 'var(--vs-muted)', marginTop: 22, paddingTop: 16, borderTop: '1px solid var(--vs-line)' }}>
+              Need help activating your gift? <Link to="/contact" style={{ color: 'var(--vs-charcoal)', textDecoration: 'underline', textUnderlineOffset: 3 }}>Contact our studio</Link>.
+            </p>
+          </aside>
+        </div>
       </main>
       <Footer />
     </div>

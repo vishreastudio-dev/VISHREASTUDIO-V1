@@ -4,6 +4,26 @@ import { useStore } from '../context/StoreContext';
 import { ShoppingProfileSwitcher } from './ShoppingProfileSwitcher';
 import { WhatsAppFloatingButton } from './WhatsAppFloatingButton';
 import { useLikes } from '../lib/likes';
+import { ScrollProgressBar } from './ScrollProgressBar';
+import {
+  NavSearchIcon as SearchIcon,
+  CloseIcon,
+  ArrowIcon,
+  ShopIcon,
+  PremiumIcon,
+  MembershipIcon,
+  ColourPaletteIcon,
+  GiftingIcon,
+  WardrobeIcon,
+  OrdersIcon,
+  AccountIcon,
+  ContactIcon,
+  AdminIcon,
+  MenuIcon,
+  HeartIcon,
+  SparkleIcon,
+  StarIcon,
+} from './NavIcons';
 
 // The search panel loads on first use; hovering or focusing the button fetches it early. If it
 // cannot load (offline, or a tab left open across a deploy), the full catalogue page opens instead.
@@ -22,19 +42,25 @@ const SearchOverlay = lazy(() =>
   )
 );
 
-const SearchIcon = () => (
-  <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="m16 16 4.5 4.5" />
-  </svg>
-);
-
 const NAV = [
   ['/catalogue', 'Shop'],
   ['/catalogue?collection=premium', 'Premium'],
   ['/membership', 'Membership'],
   ['/skin-tone', 'Find your colours'],
   ['/gifting', 'Gifting'],
+];
+
+const DRAWER_COLLECTIONS = [
+  { to: '/catalogue', num: '01', label: 'Shop', desc: 'All curated pieces', Icon: ShopIcon },
+  { to: '/catalogue?collection=premium', num: '02', label: 'Premium', desc: 'Signature 1-of-1 edit', Icon: PremiumIcon, accent: 'gold' },
+];
+
+const DRAWER_EXPERIENCES = [
+  { to: '/membership', num: '03', label: 'Membership', desc: 'Walkin Wardrobe access', Icon: MembershipIcon, accent: 'gold' },
+  { to: '/skin-tone', num: '04', label: 'Find Your Colours', desc: 'On-device colour palette', Icon: ColourPaletteIcon, accent: 'palette' },
+  { to: '/gifting', num: '05', label: 'Gifting', desc: 'Prepaid gift experiences', Icon: GiftingIcon },
+  { to: '/wardrobe', num: '06', label: 'Wardrobe & Likes', desc: 'Saved silhouettes', Icon: WardrobeIcon, showLikes: true },
+  { to: '/orders', num: '07', label: 'Orders', desc: 'Tracking & exchanges', Icon: OrdersIcon },
 ];
 
 const FOOTER_CATEGORIES = [
@@ -55,8 +81,16 @@ export const Header = () => {
   const { count: likesCount } = useLikes();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [toast, setToast] = useState(null);
   const location = useLocation();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled((window.scrollY || 0) > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onToast = (e) => {
@@ -91,8 +125,9 @@ export const Header = () => {
       <a href="#main-content" className="skip-to-content">Skip to main content</a>
       {user && activeOffers.length > 0 ? (
         <div className="announcement announcement-vip" style={{ background: '#1c1b1a', color: '#e8ded2' }}>
-          <span style={{ color: '#d4af37', fontWeight: 700, whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-            ✦ STUDIO PRIVILEGE
+          <span style={{ color: 'var(--vs-gold, #b89560)', fontWeight: 700, whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+            <SparkleIcon size={12} />
+            STUDIO PRIVILEGE
           </span>
           <span style={{ whiteSpace: 'nowrap' }}>
             USE CODE <strong style={{ color: '#fff', letterSpacing: '0.08em', padding: '0 3px', textDecoration: 'underline' }}>{activeOffers[0].code}</strong> FOR {activeOffers[0].discount_type === 'percentage' ? `${activeOffers[0].discount_value}% OFF` : `₹${activeOffers[0].discount_value} OFF`}
@@ -109,7 +144,8 @@ export const Header = () => {
           <span className="announcement-delivery">₹99 delivery across India · Free delivery above ₹1,000</span>
         </div>
       )}
-      <header className="site-header">
+      <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+        <ScrollProgressBar />
         <button
           type="button"
           className="menu-toggle"
@@ -118,18 +154,7 @@ export const Header = () => {
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           onClick={() => setMenuOpen((v) => !v)}
         >
-          {menuOpen ? (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          )}
+          {menuOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
         <Link className="wordmark" to="/">
           VISHREA <span>STUDIO</span>
@@ -165,9 +190,7 @@ export const Header = () => {
             aria-label={`Likes (${likesCount} saved)`}
             title="Saved & Liked Pieces"
           >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill={likesCount > 0 ? '#7B1426' : 'none'} stroke={likesCount > 0 ? '#7B1426' : 'currentColor'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+            <HeartIcon filled={likesCount > 0} size={17} color="var(--vs-gold, #b89560)" />
             <span className="likes-label">Likes</span>
             {likesCount > 0 && <span className="likes-count-badge">{likesCount}</span>}
           </Link>
@@ -179,57 +202,161 @@ export const Header = () => {
       </header>
       {toast && (
         <div className="vishrea-global-toast" role="status" aria-live="polite">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#7B1426" stroke="#7B1426" strokeWidth="2" aria-hidden="true">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
+          <HeartIcon filled size={15} color="var(--vs-gold, #b89560)" />
           <span>{toast.text}</span>
         </div>
       )}
       {menuOpen && (
-        <div className="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && setMenuOpen(false)}>
-          <nav aria-label="Mobile navigation">
-            <div style={{ padding: '0 0 16px 0', borderBottom: '1px solid var(--line, #e2dcd7)', marginBottom: 12 }}>
-              <ShoppingProfileSwitcher isMobile />
+        <div
+          className="mobile-menu vs-drawer-overlay"
+          id="mobile-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+          onClick={(e) => e.target === e.currentTarget && setMenuOpen(false)}
+        >
+          <nav className="vs-drawer-panel" aria-label="Mobile navigation">
+            <div className="vs-drawer-header">
+              <div>
+                <Link className="wordmark" to="/" onClick={() => setMenuOpen(false)}>
+                  VISHREA <span>STUDIO</span>
+                </Link>
+                <p className="vs-drawer-subtitle">Bengaluru Atelier</p>
+              </div>
+              <button
+                type="button"
+                className="vs-drawer-close"
+                aria-label="Close navigation menu"
+                onClick={() => setMenuOpen(false)}
+              >
+                <CloseIcon />
+              </button>
             </div>
-            <button
-              type="button"
-              className="mobile-search-btn"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                width: '100%',
-                padding: '10px 0',
-                background: 'none',
-                border: 'none',
-                borderBottom: '1px solid var(--line, #e2dcd7)',
-                color: 'inherit',
-                font: 'inherit',
-                fontSize: 15,
-                fontWeight: 500,
-                cursor: 'pointer',
-                textAlign: 'left',
-                marginBottom: 8,
-              }}
-              onClick={() => {
-                setMenuOpen(false);
-                setSearchOpen(true);
-              }}
-            >
-              <SearchIcon />
-              <span>Search collection…</span>
-            </button>
-            {NAV.map(([to, label]) => (
-              <Link key={to} to={to}>{label}</Link>
-            ))}
-            <Link to="/wardrobe" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>Wardrobe &amp; Likes</span>
-              {likesCount > 0 && <span style={{ background: '#7B1426', color: '#fff', fontSize: 11, padding: '2px 8px', borderRadius: 10, fontWeight: 700 }}>{likesCount}</span>}
-            </Link>
-            <Link to="/orders">Orders</Link>
-            <Link className="account-link" to={user ? '/account' : '/login'}>{user ? 'Account' : 'Sign in'}</Link>
-            {user?.is_admin && <Link to="/admin">Admin studio</Link>}
-            <Link to="/contact">Contact</Link>
+
+            <div className="vs-drawer-body">
+              <div className="vs-drawer-utilities">
+                <ShoppingProfileSwitcher isMobile />
+                <button
+                  type="button"
+                  className="vs-drawer-search"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setSearchOpen(true);
+                  }}
+                >
+                  <SearchIcon />
+                  <span>Search collection…</span>
+                </button>
+              </div>
+
+              <div className="vs-drawer-section">
+                <p className="vs-drawer-group-label">Collections</p>
+                <div className="vs-drawer-list">
+                  {DRAWER_COLLECTIONS.map(({ to, num, label, desc, Icon, accent }, idx) => {
+                    const isActive =
+                      to.includes('?')
+                        ? `${location.pathname}${location.search}` === to
+                        : location.pathname === to && !location.search;
+                    return (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={`vs-drawer-item${isActive ? ' is-active' : ''}${accent ? ` is-${accent}` : ''}`}
+                        style={{ '--vs-idx': idx }}
+                      >
+                        <span className="vs-drawer-num">{num}</span>
+                        <span className="vs-drawer-icon"><Icon /></span>
+                        <span className="vs-drawer-copy">
+                          <strong>{label}</strong>
+                          <small>{desc}</small>
+                        </span>
+                        <span className="vs-drawer-arrow"><ArrowIcon /></span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="vs-drawer-section">
+                <p className="vs-drawer-group-label">Atelier &amp; You</p>
+                <div className="vs-drawer-list">
+                  {DRAWER_EXPERIENCES.map(({ to, num, label, desc, Icon, accent, showLikes }, idx) => {
+                    const isActive = location.pathname === to || location.pathname.startsWith(`${to}/`);
+                    return (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={`vs-drawer-item${isActive ? ' is-active' : ''}${accent ? ` is-${accent}` : ''}`}
+                        style={{ '--vs-idx': idx + 2 }}
+                      >
+                        <span className="vs-drawer-num">{num}</span>
+                        <span className="vs-drawer-icon"><Icon /></span>
+                        <span className="vs-drawer-copy">
+                          <strong>{label}</strong>
+                          <small>{desc}</small>
+                        </span>
+                        {showLikes && likesCount > 0 ? (
+                          <span className="vs-drawer-badge">{likesCount}</span>
+                        ) : (
+                          <span className="vs-drawer-arrow"><ArrowIcon /></span>
+                        )}
+                      </Link>
+                    );
+                  })}
+
+                  <Link
+                    to={user ? '/account' : '/login'}
+                    className={`vs-drawer-item${location.pathname === '/account' || location.pathname === '/login' ? ' is-active' : ''}`}
+                    style={{ '--vs-idx': 7 }}
+                  >
+                    <span className="vs-drawer-num">08</span>
+                    <span className="vs-drawer-icon"><AccountIcon /></span>
+                    <span className="vs-drawer-copy">
+                      <strong>{user ? 'Account' : 'Sign in'}</strong>
+                      <small>{user ? 'Profile & wearer sizes' : 'One-time email access'}</small>
+                    </span>
+                    <span className="vs-drawer-arrow"><ArrowIcon /></span>
+                  </Link>
+
+                  <Link
+                    to="/contact"
+                    className={`vs-drawer-item${location.pathname === '/contact' ? ' is-active' : ''}`}
+                    style={{ '--vs-idx': 8 }}
+                  >
+                    <span className="vs-drawer-num">09</span>
+                    <span className="vs-drawer-icon"><ContactIcon /></span>
+                    <span className="vs-drawer-copy">
+                      <strong>Contact</strong>
+                      <small>Studio &amp; appointments</small>
+                    </span>
+                    <span className="vs-drawer-arrow"><ArrowIcon /></span>
+                  </Link>
+
+                  {user?.is_admin && (
+                    <Link
+                      to="/admin"
+                      className={`vs-drawer-item is-gold${location.pathname.startsWith('/admin') ? ' is-active' : ''}`}
+                      style={{ '--vs-idx': 9 }}
+                    >
+                      <span className="vs-drawer-num">10</span>
+                      <span className="vs-drawer-icon"><AdminIcon /></span>
+                      <span className="vs-drawer-copy">
+                        <strong>Admin Studio</strong>
+                        <small>Store &amp; orders panel</small>
+                      </span>
+                      <span className="vs-drawer-arrow"><ArrowIcon /></span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="vs-drawer-footer">
+              <span>10:30 AM – 8:30 PM · Bengaluru</span>
+              <a href="https://wa.me/916364116567" target="_blank" rel="noopener noreferrer">
+                WhatsApp Studio ↗
+              </a>
+            </div>
           </nav>
         </div>
       )}
@@ -242,73 +369,113 @@ export const Header = () => {
   );
 };
 
+const BotanicalFlourish = () => (
+  <svg className="vs-footer-botanical" viewBox="0 0 110 170" fill="none" aria-hidden="true" focusable="false">
+    <path d="M52 162C56 128 62 96 58 64C55 44 48 26 42 14" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+    <path d="M56 118C74 108 92 94 98 76C80 78 65 92 56 118Z" stroke="currentColor" strokeWidth="0.95" strokeLinejoin="round" />
+    <path d="M56 118C70 100 84 89 96 77" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.6" />
+    <path d="M58 92C42 84 26 70 20 52C38 56 50 70 58 92Z" stroke="currentColor" strokeWidth="0.95" strokeLinejoin="round" />
+    <path d="M58 92C44 76 32 65 22 54" stroke="currentColor" strokeWidth="0.6" strokeOpacity="0.6" />
+    <path d="M50 56C64 44 72 28 70 12C56 20 48 36 50 56Z" stroke="currentColor" strokeWidth="0.95" strokeLinejoin="round" />
+    <path d="M46 42C36 30 22 24 10 24C20 36 32 42 46 42Z" stroke="currentColor" strokeWidth="0.9" strokeLinejoin="round" />
+    <path d="M59 138C72 136 86 128 92 116C78 118 67 126 59 138Z" stroke="currentColor" strokeWidth="0.85" strokeLinejoin="round" />
+  </svg>
+);
+
 export const Footer = () => (
   <>
-    <footer className="footer">
-      <div>
-        <Link className="wordmark" to="/">
-          VISHREA <span>STUDIO</span>
-        </Link>
-        <p>Vishrea Studio is a boutique womenswear studio in Bengaluru creating one-of-one pieces and timeless designs — tops, dresses, co-ord sets and layers — with studio pickup and delivery across India.</p>
-        <address style={{ fontStyle: 'normal', marginTop: 14, fontSize: 13, color: '#b8adaf', lineHeight: 1.6 }}>
-          <strong style={{ color: '#ffffff', display: 'block', marginBottom: 2 }}>Bengaluru Atelier &amp; Studio</strong>
-          <span>16, 4th Cross, Kammasandra Rd, Hebbagodi,</span><br />
-          <span>Electronic City Phase 2, Bengaluru, Karnataka 560100</span><br />
-          <span style={{ color: '#ded6d9' }}>WhatsApp: <a href="https://wa.me/916364116567" target="_blank" rel="noopener noreferrer" style={{ color: '#ffffff', textDecoration: 'none' }}>+91 6364116567</a> · Phone: <a href="tel:+916364116567" style={{ color: '#ffffff', textDecoration: 'none' }}>+91 6364116567</a></span><br />
-          <span style={{ color: '#ded6d9' }}>Hours: 10:30 AM – 8:30 PM (Monday–Sunday)</span><br />
+    <footer className="footer vs-footer-luxury">
+      <div className="vs-footer-top">
+        <div className="vs-footer-brand">
+          <Link className="wordmark vs-footer-wordmark" to="/">
+            VISHREA <i aria-hidden="true">|</i> <span>STUDIO</span>
+          </Link>
+          <p className="vs-footer-desc">
+            Vishrea Studio is a boutique womenswear studio in Bengaluru creating one-of-a-kind pieces and timeless designs — tops, dresses, co-ord sets and layers — with studio pickup and delivery across India.
+          </p>
+          <div className="vs-footer-socials" aria-label="Social links">
+            <a href="https://www.instagram.com/vishrea_studio/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="https://wa.me/916364116567" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp Studio">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5Z" />
+              </svg>
+            </a>
+            <a href="https://www.google.com/search?kgmid=%2Fg%2F11mlpxsxf5" target="_blank" rel="noopener noreferrer" aria-label="Google Maps & Reviews" title="5.0 Stars on Google">
+              <StarIcon size={13} />
+            </a>
+            <a href="tel:+916364116567" aria-label="Call Studio" title="Call +91 6364116567">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+              </svg>
+            </a>
+          </div>
           <a
             href="https://www.google.com/search?kgmid=%2Fg%2F11mlpxsxf5"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              color: '#e5c583',
-              fontWeight: 500,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              marginTop: 6,
-              textDecoration: 'none',
-              borderBottom: '1px solid rgba(229, 197, 131, 0.45)',
-              paddingBottom: 2,
-              transition: 'all 0.2s ease',
-            }}
+            className="vs-footer-rating"
           >
-            <span style={{ color: '#f59e0b', fontWeight: 600 }}>5.0 ★</span>
-            <span style={{ color: '#f3ecee' }}>(47 Google Reviews)</span>
-            <span style={{ color: 'rgba(255, 255, 255, 0.35)' }}>·</span>
-            <span style={{ color: '#e5c583' }}>Open in Google Maps ↗</span>
+            <span className="vs-footer-rating-score">5.0 <StarIcon size={11} /></span>
+            <span>(47 Google Reviews)</span>
+            <span className="vs-footer-rating-sep">·</span>
+            <span className="vs-footer-rating-link">Google Maps ↗</span>
           </a>
-        </address>
+        </div>
+
+        <span className="vs-footer-vrule" aria-hidden="true" />
+
+        <nav className="footer-links vs-footer-nav" aria-label="Footer">
+          <div>
+            <h2 className="footer-title">Shop Collections</h2>
+            <Link to="/catalogue">All Collections</Link>
+            {FOOTER_CATEGORIES.slice(0, 6).map(([slug, name]) => (
+              <Link key={slug} to={`/catalogue/${slug}`}>{name}</Link>
+            ))}
+          </div>
+          <div>
+            <h2 className="footer-title">Studio &amp; Styling</h2>
+            <Link to="/membership">Walkin Wardrobe Membership</Link>
+            <Link to="/skin-tone">Colour &amp; Style Analysis</Link>
+            <Link to="/gifting">Studio Gift Experiences</Link>
+            <Link to="/contact">Atelier Contact &amp; Appointments</Link>
+          </div>
+          <div>
+            <h2 className="footer-title">Customer Care</h2>
+            <Link to="/orders">Orders &amp; Exchanges</Link>
+            <Link to="/account">My Account</Link>
+            <Link to="/legal/returns">Refunds &amp; Exchange Policy</Link>
+            <Link to="/legal/shipping">Shipping &amp; Pan-India Delivery</Link>
+          </div>
+        </nav>
+
+        <span className="vs-footer-vrule" aria-hidden="true" />
+
+        <div className="vs-footer-signature" aria-hidden="true">
+          <p className="vs-footer-tagline">
+            WEAR<br />
+            YOUR<br />
+            STORY
+          </p>
+          <span className="vs-footer-tagline-rule" />
+          <BotanicalFlourish />
+        </div>
       </div>
-      <nav className="footer-links" aria-label="Footer">
-        <div>
-          <h2 className="footer-title">Shop Collections</h2>
-          <Link to="/catalogue">All Collections</Link>
-          {FOOTER_CATEGORIES.map(([slug, name]) => (
-            <Link key={slug} to={`/catalogue/${slug}`}>{name}</Link>
-          ))}
-        </div>
-        <div>
-          <h2 className="footer-title">Studio &amp; Styling</h2>
-          <Link to="/membership">Walkin Wardrobe Membership</Link>
-          <Link to="/skin-tone">Colour &amp; Style Analysis</Link>
-          <Link to="/gifting">Studio Gift Experiences</Link>
-          <Link to="/contact">Atelier Contact &amp; Appointments</Link>
-        </div>
-        <div>
-          <h2 className="footer-title">Customer Care</h2>
-          <Link to="/orders">Orders &amp; Exchanges</Link>
-          <Link to="/account">My Account</Link>
-          <Link to="/legal/returns">Refunds &amp; Exchange Policy</Link>
-          <Link to="/legal/shipping">Shipping &amp; Pan-India Delivery</Link>
-          <Link to="/legal/exchange-damage">Damage Policy Window</Link>
+
+      <div className="footer-bottom vs-footer-bottom">
+        <span>© {new Date().getFullYear()} VISHREA STUDIO · Hebbagodi, Bengaluru. All rights reserved.</span>
+        <div className="vs-footer-legal-links">
           <Link to="/legal/privacy">Privacy Policy</Link>
-          <Link to="/legal/terms">Terms of Service</Link>
+          <span aria-hidden="true">|</span>
+          <Link to="/legal/terms">Terms &amp; Conditions</Link>
+          <span aria-hidden="true">|</span>
+          <Link to="/contact">Contact Us</Link>
         </div>
-      </nav>
-      <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Vishrea Studio · Hebbagodi, Bengaluru</span>
-        <span>Prices in INR, including GST</span>
       </div>
     </footer>
     <WhatsAppFloatingButton />

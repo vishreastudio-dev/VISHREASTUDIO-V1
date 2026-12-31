@@ -506,7 +506,7 @@ export const ProductDetail = () => {
                 <span style={{ fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--wine, #752238)', fontWeight: 600 }}>
                   Vishrea Studio Fit Guide
                 </span>
-                <h3 id="size-guide-title" style={{ fontFamily: 'Georgia, serif', fontSize: 22, margin: '4px 0 0', fontWeight: 400 }}>
+                <h3 id="size-guide-title" style={{ fontFamily: 'var(--vs-font-serif)', fontSize: 26, margin: '4px 0 0', fontWeight: 500 }}>
                   {product.category || 'Clothing'} Size Guide
                 </h3>
               </div>

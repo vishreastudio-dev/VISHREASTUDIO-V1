@@ -10,6 +10,13 @@ import { usePageSeo } from '../lib/usePageSeo';
 import { faqSchema, organizationSchema } from '../lib/schema';
 import { SKIN_TONE_FAQS } from '../content/faqs';
 import { SITE } from '../site.config';
+import {
+  SkinToneHeroVisual,
+  SkinToneStepPhoto,
+  SkinToneStepUndertone,
+  SkinToneStepPalette,
+} from '../components/Illustrations';
+import { StudioCtaBand } from '../components/StudioCtaBand';
 
 // Each step is real work, shown for at least STAGE_MIN_MS so the reading is easy to follow.
 const STAGES = ['Finding your face…', 'Reading your skin tone…', 'Measuring undertone and contrast…', 'Building your palette…'];
@@ -46,6 +53,7 @@ export const SkinToneAnalysis = () => {
   const [products, setProducts] = useState([]);
   const [problem, setProblem] = useState(null);
   const [faceCentre, setFaceCentre] = useState(null);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const runSeq = useRef(0);
 
   const fileInputRef = useRef(null);
@@ -226,14 +234,42 @@ export const SkinToneAnalysis = () => {
           <span aria-hidden="true">/</span>
           <span aria-current="page">Find your colours</span>
         </nav>
-        <section className="skin-intro compact-intro">
-          <p className="eyebrow">Colour profile</p>
-          <h1>
-            Find colours <em>that feel like you.</em>
-          </h1>
-          <p>
-            Upload a photo or use your camera and we’ll suggest an undertone, depth and a palette to shop by. It all happens in your browser — the photo never leaves your device, and nothing is saved unless you choose to keep the palette.
-          </p>
+        <section className="skin-intro compact-intro vs-editorial-split-hero">
+          <div>
+            <p className="eyebrow">Colour profile</p>
+            <h1>
+              Find colours <em>that feel like you.</em>
+            </h1>
+            <p>
+              Upload a photo or use your camera and we’ll suggest an undertone, depth and a palette to shop by. It all happens in your browser — the photo never leaves your device, and nothing is saved unless you choose to keep the palette.
+            </p>
+          </div>
+          <div className="vs-editorial-split-art">
+            <SkinToneHeroVisual />
+          </div>
+        </section>
+
+        <section className="vs-page-journey" aria-label="How colour analysis works">
+          <div className="vs-mship-journey-grid">
+            <article className="vs-journey-step">
+              <SkinToneStepPhoto size={104} />
+              <span className="vs-journey-num">01</span>
+              <h3>Soft daylight photo</h3>
+              <p>Face a window without filters or heavy makeup. Your photo stays strictly inside your browser.</p>
+            </article>
+            <article className="vs-journey-step">
+              <SkinToneStepUndertone size={104} />
+              <span className="vs-journey-num">02</span>
+              <h3>Read undertone &amp; depth</h3>
+              <p>On-device face detection measures warmth, clarity, and contrast to match your seasonal profile.</p>
+            </article>
+            <article className="vs-journey-step">
+              <SkinToneStepPalette size={104} />
+              <span className="vs-journey-num">03</span>
+              <h3>Shop your best shades</h3>
+              <p>Unlock curated swatches and jump straight to Vishrea pieces tagged for your natural palette.</p>
+            </article>
+          </div>
         </section>
 
         <section className={`skin-capture-hub ${analyzing || result ? 'has-active-analysis' : ''}`}>
@@ -597,45 +633,58 @@ export const SkinToneAnalysis = () => {
           </section>
         )}
 
-        <section
-          style={{
-            maxWidth: '760px',
-            margin: '48px auto 24px',
-            padding: '32px 20px',
-            borderTop: '1px solid var(--line, #ebe6e1)',
-          }}
-          aria-labelledby="skin-tone-faq-heading"
-        >
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <p style={{ margin: '0 0 6px', fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--gold, #C9984A)' }}>
-              Styling &amp; Colour Consultations
-            </p>
-            <h2 id="skin-tone-faq-heading" style={{ margin: 0, font: '400 24px Georgia, serif' }}>
-              Personal Colour &amp; Style Analysis in Bengaluru
-            </h2>
+        <section className="vs-faq-section" aria-labelledby="skin-tone-faq-heading">
+          <div className="vs-faq-head">
+            <p className="vs-faq-eyebrow">Styling &amp; Colour Consultations</p>
+            <h2 id="skin-tone-faq-heading">Personal Colour &amp; Style Analysis in Bengaluru</h2>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            {SKIN_TONE_FAQS.map((faq) => (
-              <div
-                key={faq.q}
-                style={{
-                  background: 'var(--soft, #faf9f8)',
-                  padding: '18px 20px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--line, #ebe6e1)',
-                }}
-              >
-                <h3 style={{ margin: '0 0 8px', fontSize: '15px', fontWeight: 600, color: 'var(--ink, #121112)' }}>
-                  {faq.q}
-                </h3>
-                <p style={{ margin: 0, fontSize: '13.5px', lineHeight: 1.6, color: 'var(--muted, #4a4548)' }}>
-                  {faq.a}
-                </p>
-              </div>
-            ))}
+
+          <div className="vs-faq-list" role="region" aria-label="Frequently asked questions">
+            {SKIN_TONE_FAQS.map((faq, idx) => {
+              const isOpen = openFaqIdx === idx;
+              const panelId = `vs-st-faq-panel-${idx}`;
+              const btnId = `vs-st-faq-btn-${idx}`;
+              return (
+                <article key={faq.q} className={`vs-faq-item${isOpen ? ' is-open' : ''}`}>
+                  <h3 className="vs-faq-question">
+                    <button
+                      id={btnId}
+                      type="button"
+                      className="vs-faq-trigger"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                    >
+                      <span className="vs-faq-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span className="vs-faq-title">{faq.q}</span>
+                      <span className="vs-faq-toggle" aria-hidden="true">
+                        <span className="vs-faq-plus" />
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={btnId}
+                    className="vs-faq-collapse"
+                  >
+                    <div className="vs-faq-collapse-inner">
+                      <p className="vs-faq-answer">{faq.a}</p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
       </main>
+      <StudioCtaBand
+        eyebrow="In-Studio Colour Draping"
+        title="Want a live colour drape at the atelier?"
+        description="Visit our Bengaluru studio to compare silk and cotton drapes against your natural undertone with our personal stylists."
+        primaryTo="/catalogue"
+        primaryLabel="Shop your palette"
+      />
       <Footer />
     </div>
   );

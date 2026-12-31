@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams, useNavigate } from 'react-router-dom'
 import { Header, Footer } from '../components/Layout';
 import { ProductCard } from '../components/ProductCard';
 import { EmptyState, ErrorState, LoadingState } from '../components/Status';
+import { EmptyCatalogueIllustration } from '../components/Illustrations';
+import { FilterIcon } from '../components/NavIcons';
 import { cachedGet, formatINR } from '../lib/api';
 import { usePageSeo } from '../lib/usePageSeo';
 import { itemListSchema } from '../lib/schema';
@@ -428,6 +430,7 @@ export const Catalogue = () => {
                 aria-controls="filter-panel"
                 onClick={() => setFilterOpen(true)}
               >
+                <FilterIcon size={14} />
                 <span>Filters</span>
                 {filterCount > 0 && <span className="filter-badge-count">{filterCount}</span>}
               </button>
@@ -496,6 +499,7 @@ export const Catalogue = () => {
                 <ErrorState error={state.error} onRetry={() => setReloadKey((k) => k + 1)} title={q ? 'We couldn’t run that search' : 'We couldn’t load the pieces'} />
               ) : !state.products.length ? (
                 <EmptyState
+                  illustration={<EmptyCatalogueIllustration />}
                   title={sizeFilterEnabled && activeSizeProfile ? `No pieces currently available in size ${activeSizeProfile.clothing_size} for ${activeSizeProfile.name}` : emptyTitle}
                   action={
                     <div className="empty-actions">

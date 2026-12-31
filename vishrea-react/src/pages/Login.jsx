@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { Header, Footer } from '../components/Layout';
 import { InlineMessage } from '../components/Status';
@@ -89,82 +89,120 @@ export const Login = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--cream)' }}>
+    <div className="vs-auth-page">
       <Header />
-      <main id="main-content" style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '40px 20px' }}>
-        <div style={{ width: 'min(440px, 100%)', background: '#fff', padding: 'clamp(24px, 6vw, 40px)', border: '1px solid var(--line)' }}>
-          <div style={{ textAlign: 'center', marginBottom: '24px' }}>
-            <p className="eyebrow" style={{ marginTop: '12px', color: 'var(--wine)' }}>Private wardrobe access</p>
-            <h1 style={{ fontFamily: 'Georgia, serif', fontSize: '32px', margin: '6px 0', fontWeight: 400 }}>Welcome back.</h1>
-            <p style={{ color: 'var(--muted)', fontSize: '13px' }}>Sign in with a one-time code sent to your email. No password needed.</p>
-          </div>
+      <main id="main-content" className="vs-auth-main">
+        <div className="vs-auth-shell vs-enter">
+          <aside className="vs-auth-aside" aria-label="Vishrea Studio member benefits">
+            <div>
+              <p className="eyebrow">Private Wardrobe Access</p>
+              <h2>Curated Luxury, Uniquely Yours.</h2>
+              <p>
+                Sign in seamlessly with a one-time email code to manage your orders, Walkin Wardrobe credits, saved pieces, and personal styling profiles.
+              </p>
+            </div>
+            <ul className="vs-auth-perks">
+              <li>Track orders, invoices, and size exchanges</li>
+              <li>Manage Walkin Wardrobe credits and rewards</li>
+              <li>Sync saved pieces and wearer profiles</li>
+              <li>Passwordless sign-in via email OTP</li>
+            </ul>
+          </aside>
 
-          {step === 'email' ? (
-            <form onSubmit={requestCode} style={{ display: 'grid', gap: '14px' }} noValidate>
-              <label htmlFor="login-email" className="visually-hidden">Email address</label>
-              <input
-                id="login-email"
-                name="email"
-                type="email"
-                maxLength={254}
-                aria-describedby="login-msg"
-                autoComplete="email"
-                required
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                style={{ padding: '14px', border: '1px solid var(--line)', fontSize: '16px' }}
-              />
-              <button type="submit" disabled={busy || !email.trim()} className="button button-dark" style={{ padding: '14px', fontSize: '11px', textTransform: 'uppercase' }}>
-                {busy ? 'Sending code…' : 'Continue'}
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={submitCode} style={{ display: 'grid', gap: '14px' }}>
-              <label htmlFor="login-code" style={{ fontSize: 12, color: 'var(--muted)' }}>
-                Code sent to <strong>{email}</strong>
-              </label>
-              <input
-                id="login-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="\d{6,8}"
-                maxLength={8}
-                required
-                placeholder="Verification code"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
-                style={{ padding: '14px', border: '1px solid var(--line)', fontSize: '18px', textAlign: 'center', letterSpacing: '0.3em' }}
-              />
-              <button type="submit" disabled={busy || code.length < 6} className="button button-dark" style={{ padding: '14px', fontSize: '11px', textTransform: 'uppercase' }}>
-                {busy ? 'Verifying…' : 'Sign in'}
-              </button>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-                <button type="button" onClick={() => { setStep('email'); setCode(''); setMsg({ tone: 'info', text: '' }); }} style={{ color: 'var(--muted)' }}>
-                  Use another email
-                </button>
-                <button type="button" onClick={requestCode} disabled={busy || cooldown > 0} style={{ color: 'var(--wine)' }}>
-                  {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
-                </button>
-              </div>
+          <section className="vs-auth-form-panel" aria-labelledby="login-heading">
+            <div style={{ marginBottom: 24 }}>
+              <p className="eyebrow" style={{ color: 'var(--vs-gold)', marginBottom: 8 }}>Vishrea Studio</p>
+              <h1 id="login-heading">{step === 'email' ? 'Welcome back.' : 'Enter your code.'}</h1>
+              <p style={{ color: 'var(--vs-muted)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+                {step === 'email'
+                  ? 'Sign in or create your account with a one-time verification code sent to your email.'
+                  : 'Check your inbox and enter the code below to access your wardrobe.'}
+              </p>
+            </div>
 
-              {typeof window !== 'undefined' &&
-                (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
-                isDesignatedDevAccount(email) && (
-                <div style={{ padding: '10px 12px', background: '#faf9f5', border: '1px dashed #d6cebe', fontSize: '12px', color: '#555', textAlign: 'center', lineHeight: 1.5 }}>
-                  Local testing code ({email.toLowerCase() === DEV_ADMIN_EMAIL ? 'Admin' : 'Customer'}): <strong style={{ color: 'var(--ink)' }}>123456</strong>
+            {step === 'email' ? (
+              <form onSubmit={requestCode} style={{ display: 'grid', gap: 14 }} noValidate>
+                <label htmlFor="login-email" style={{ fontSize: 12, fontWeight: 500, color: 'var(--vs-charcoal)' }}>
+                  Email address
+                </label>
+                <input
+                  id="login-email"
+                  name="email"
+                  type="email"
+                  maxLength={254}
+                  aria-describedby="login-msg"
+                  autoComplete="email"
+                  required
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="vs-auth-input"
+                />
+                <button type="submit" disabled={busy || !email.trim()} className="button button-dark" style={{ width: '100%' }}>
+                  {busy ? 'Sending code…' : 'Continue'}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={submitCode} style={{ display: 'grid', gap: 14 }}>
+                <label htmlFor="login-code" style={{ fontSize: 12, color: 'var(--vs-muted)' }}>
+                  Code sent to <strong style={{ color: 'var(--vs-charcoal)' }}>{email}</strong>
+                </label>
+                <input
+                  id="login-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="\d{6,8}"
+                  maxLength={8}
+                  required
+                  placeholder="••••••"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                  className="vs-auth-input vs-auth-input-code"
+                />
+                <button type="submit" disabled={busy || code.length < 6} className="button button-dark" style={{ width: '100%' }}>
+                  {busy ? 'Verifying…' : 'Sign in'}
+                </button>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, paddingTop: 4 }}>
                   <button
                     type="button"
-                    onClick={() => setCode('123456')}
-                    style={{ display: 'inline-block', marginLeft: '8px', padding: '2px 8px', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em', background: 'var(--wine)', color: '#fff', border: 'none', cursor: 'pointer' }}
+                    onClick={() => { setStep('email'); setCode(''); setMsg({ tone: 'info', text: '' }); }}
+                    style={{ color: 'var(--vs-muted)', textDecoration: 'underline', textUnderlineOffset: 3 }}
                   >
-                    Use 123456
+                    Use another email
+                  </button>
+                  <button
+                    type="button"
+                    onClick={requestCode}
+                    disabled={busy || cooldown > 0}
+                    style={{ color: 'var(--vs-charcoal)', fontWeight: 500 }}
+                  >
+                    {cooldown > 0 ? `Resend in ${cooldown}s` : 'Resend code'}
                   </button>
                 </div>
-              )}
-            </form>
-          )}
-          <InlineMessage id="login-msg" tone={msg.tone}>{msg.text}</InlineMessage>
+
+                {typeof window !== 'undefined' &&
+                  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') &&
+                  isDesignatedDevAccount(email) && (
+                  <div style={{ padding: '10px 12px', background: 'var(--vs-cream)', border: '1px dashed var(--vs-line-strong)', borderRadius: 4, fontSize: 12, color: 'var(--vs-muted)', textAlign: 'center', lineHeight: 1.5 }}>
+                    Local testing code ({email.toLowerCase() === DEV_ADMIN_EMAIL ? 'Admin' : 'Customer'}): <strong style={{ color: 'var(--vs-ink)' }}>123456</strong>
+                    <button
+                      type="button"
+                      onClick={() => setCode('123456')}
+                      style={{ display: 'inline-block', marginLeft: 8, padding: '3px 8px', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', background: 'var(--vs-charcoal)', color: '#fff', borderRadius: 2 }}
+                    >
+                      Use 123456
+                    </button>
+                  </div>
+                )}
+              </form>
+            )}
+
+            <InlineMessage id="login-msg" tone={msg.tone}>{msg.text}</InlineMessage>
+
+            <p style={{ marginTop: 22, fontSize: 11, color: 'var(--vs-muted)', lineHeight: 1.6 }}>
+              By continuing, you agree to our <Link to="/legal/terms" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Terms</Link> and <Link to="/legal/privacy" style={{ textDecoration: 'underline', textUnderlineOffset: 3 }}>Privacy Policy</Link>.
+            </p>
+          </section>
         </div>
       </main>
       <Footer />

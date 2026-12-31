@@ -15,7 +15,39 @@ import { NotFound } from './pages/NotFound';
 import { StyleAssistant } from './components/StyleAssistant';
 import { FirstTimeOnboardingModal } from './components/FirstTimeOnboardingModal';
 
-const named = (loader, name) => lazy(() => loader().then((m) => ({ default: m[name] })));
+const CHUNK_RELOAD_KEY = 'vs_chunk_reload';
+
+const isChunkLoadError = (err) => {
+  const msg = String(err?.message || err || '');
+  return /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk \d+ failed|Unexpected token '<'/i.test(msg);
+};
+
+const named = (loader, name) =>
+  lazy(async () => {
+    try {
+      const mod = await loader();
+      try {
+        sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+      } catch {
+        /* ignore */
+      }
+      return { default: mod[name] };
+    } catch (err) {
+      if (isChunkLoadError(err)) {
+        try {
+          if (!sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+            sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+            window.location.reload();
+            return new Promise(() => {});
+          }
+        } catch {
+          window.location.reload();
+          return new Promise(() => {});
+        }
+      }
+      throw err;
+    }
+  });
 const Checkout = named(() => import('./pages/Checkout'), 'Checkout');
 const Membership = named(() => import('./pages/Membership'), 'Membership');
 const Orders = named(() => import('./pages/Orders'), 'Orders');

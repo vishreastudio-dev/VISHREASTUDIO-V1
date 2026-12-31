@@ -18,42 +18,54 @@ export const Orders = () => {
       <main id="main-content" className="account-page account-layout">
         <AccountNav />
         <section className="account-content">
-          <p className="eyebrow">ORDER HISTORY</p>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '8px 0 24px' }}>Your orders.</h1>
+          <header className="vs-quiet-header">
+            <h1 className="account-h1">Orders</h1>
+            <p className="account-lead">Delivery status, invoices, and exchanges.</p>
+          </header>
+
           {loading ? (
             <LoadingState label="Loading your orders…" />
           ) : error ? (
             <ErrorState error={error} onRetry={reload} />
           ) : !orders.length ? (
-            <EmptyState title="No orders yet." action={<Link className="button button-dark" to="/catalogue">Explore the catalogue →</Link>} />
+            <EmptyState
+              title="No orders yet."
+              action={<Link className="button button-dark" to="/catalogue">Browse collection</Link>}
+            >
+              Placed orders will appear here with tracking and invoice details.
+            </EmptyState>
           ) : (
-            <div style={{ display: 'grid', gap: '16px' }}>
+            <div className="vs-order-ledger">
               {orders.map((o) => {
                 const items = o.items || [];
                 const cover = items.find((i) => i.image_url);
                 const more = items.length - 1;
                 return (
-                <article key={o.id} style={{ background: '#fff', border: '1px solid var(--line)', padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-                  <Link to={`/orders/${o.id}`} className="order-thumb" aria-label={`View order #${o.id.slice(0, 8).toUpperCase()}`}>
-                    {cover ? <img src={cover.image_url} alt="" loading="lazy" width="72" height="90" /> : <span aria-hidden="true">V</span>}
-                    {more > 0 && <small>+{more}</small>}
-                  </Link>
-                  <div style={{ minWidth: 0, flex: '1 1 220px' }}>
-                    <small style={{ color: 'var(--muted)', fontSize: '11px' }}>
-                      {new Date(o.created_at).toLocaleDateString('en-IN', { dateStyle: 'medium' })}
-                      {o.invoice_number ? ` · Invoice ${o.invoice_number}` : ''}
-                    </small>
-                    <h2 style={{ margin: '6px 0 4px', fontSize: '17px' }}>Order #{o.id.slice(0, 8).toUpperCase()}</h2>
-                    <p style={{ color: 'var(--muted)', fontSize: '13px', margin: 0 }}>{(o.items || []).map((i) => `${i.name}${i.size ? ` (${i.size})` : ''}`).join(', ') || 'Vishrea Studio pieces'}</p>
-                  </div>
-                  <div style={{ textAlign: 'right', display: 'grid', gap: 6, justifyItems: 'end' }}>
-                    <strong style={{ fontSize: '18px' }}>{formatINR(o.total)}</strong>
-                    <span className={`status ${statusTone(o.payment_status === 'paid' ? o.status : o.payment_status)}`}>
-                      {o.payment_status === 'paid' ? STATUS_LABEL[o.status] || o.status : STATUS_LABEL[o.payment_status] || o.payment_status}
-                    </span>
-                    <Link className="text-link" to={`/orders/${o.id}`} style={{ fontSize: 11 }}>View details →</Link>
-                  </div>
-                </article>
+                  <article key={o.id} className="vs-ledger-order">
+                    <Link to={`/orders/${o.id}`} className="vs-ledger-thumb" aria-label={`View order #${o.id.slice(0, 8).toUpperCase()}`}>
+                      {cover ? <img src={cover.image_url} alt="" loading="lazy" width="76" height="95" /> : <span aria-hidden="true">V</span>}
+                      {more > 0 && <small>+{more}</small>}
+                    </Link>
+                    <div className="vs-ledger-order-info">
+                      <span className="vs-ledger-date">
+                        {new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                        {o.invoice_number ? ` · ${o.invoice_number}` : ''}
+                      </span>
+                      <h2>
+                        <Link to={`/orders/${o.id}`}>Order #{o.id.slice(0, 8).toUpperCase()}</Link>
+                      </h2>
+                      <p>
+                        {items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ''}`).join(', ') || 'Vishrea Studio pieces'}
+                      </p>
+                    </div>
+                    <div className="vs-ledger-order-right">
+                      <strong className="vs-order-price">{formatINR(o.total)}</strong>
+                      <span className={`status ${statusTone(o.payment_status === 'paid' ? o.status : o.payment_status)}`}>
+                        {o.payment_status === 'paid' ? STATUS_LABEL[o.status] || o.status : STATUS_LABEL[o.payment_status] || o.payment_status}
+                      </span>
+                      <Link className="vs-quiet-link" to={`/orders/${o.id}`}>View order</Link>
+                    </div>
+                  </article>
                 );
               })}
             </div>

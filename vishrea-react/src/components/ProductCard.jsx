@@ -4,6 +4,7 @@ import { imageFor, srcSetFor } from '../lib/imageFor';
 import { formatINR } from '../lib/api';
 import { useStore } from '../context/StoreContext';
 import { useLikes, toggleLike } from '../lib/likes';
+import { HeartIcon } from './NavIcons';
 
 export const priceLabel = (p) => {
   if (p?.price_inr === null || p?.price_inr === undefined) return 'Price on request';
@@ -50,9 +51,7 @@ export const ProductCard = ({ product: p, className = 'product-card', showAvaila
           onClick={handleHeartClick}
           aria-label={liked ? `Remove ${p.name} from Likes` : `Save ${p.name} to Likes`}
         >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill={liked ? '#7B1426' : 'rgba(255,255,255,0.9)'} stroke={liked ? '#7B1426' : '#1a1719'} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-          </svg>
+          <HeartIcon filled={liked} size={16} color="var(--vs-gold, #b89560)" />
         </button>
 
         {p.available === false ? (

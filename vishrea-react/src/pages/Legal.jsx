@@ -35,33 +35,56 @@ export const Legal = () => {
   if (!params.slug) return <Navigate to={`/legal/${slug}`} replace />;
   if (!state.loading && !state.error && !state.page && !known) return <NotFound />;
 
-  const others = Object.entries(LEGAL_PAGES).filter(([s]) => s !== slug);
+  const title = state.page?.title || known?.title || 'Policies';
+  const allPolicies = Object.entries(LEGAL_PAGES);
+
   return (
     <div>
       <Header />
-      <main id="main-content" className="prose-page">
+      <main id="main-content" className="vs-page-shell">
         <nav aria-label="Breadcrumb" className="breadcrumb-nav">
           <Link to="/">Home</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{state.page?.title || known?.title || 'Policies'}</span>
+          <span aria-current="page">{title}</span>
         </nav>
-        <h1>{state.page?.title || known?.title || 'Policies'}</h1>
-        {state.page?.updated_at && <p className="prose-meta">Last updated {new Date(state.page.updated_at).toLocaleDateString('en-IN', { dateStyle: 'long' })}</p>}
-        {state.loading ? (
-          <LoadingState minHeight={160} />
-        ) : state.error ? (
-          <p role="alert">This policy could not be loaded. Please check your connection and try again.</p>
-        ) : (
-          <article className="prose-body">{state.page?.body || known?.body || 'This policy is being finalised. For any question in the meantime, message us on WhatsApp.'}</article>
-        )}
-        <p className="prose-related">
-          Also see: {others.map(([s, p], i) => (
-            <React.Fragment key={s}>
-              {i > 0 && ' · '}
-              <Link to={`/legal/${s}`}>{p.title}</Link>
-            </React.Fragment>
-          ))} · <Link to="/contact">Help &amp; contact</Link>
-        </p>
+
+        <div className="vs-legal-grid vs-enter">
+          <aside className="vs-legal-sidebar" aria-label="Policy navigation">
+            <p className="vs-legal-sidebar-title">Policies &amp; Legal</p>
+            <nav className="vs-legal-nav">
+              {allPolicies.map(([s, p]) => (
+                <Link key={s} to={`/legal/${s}`} className={s === slug ? 'is-active' : undefined}>
+                  {p.title}
+                </Link>
+              ))}
+              <Link to="/contact">Help &amp; contact</Link>
+            </nav>
+          </aside>
+
+          <article className="vs-legal-content">
+            <p className="eyebrow" style={{ color: 'var(--vs-gold)', marginBottom: 10 }}>Vishrea Studio Policies</p>
+            <h1>{title}</h1>
+            {state.page?.updated_at && (
+              <p className="prose-meta" style={{ marginBottom: 20 }}>
+                Last updated {new Date(state.page.updated_at).toLocaleDateString('en-IN', { dateStyle: 'long' })}
+              </p>
+            )}
+            {state.loading ? (
+              <LoadingState minHeight={180} />
+            ) : state.error ? (
+              <div className="inline-message error" role="alert">
+                This policy could not be loaded. Please check your connection and try again.
+              </div>
+            ) : (
+              <div className="prose-body" style={{ marginTop: 18 }}>
+                {state.page?.body || known?.body || 'This policy is being finalised. For any question in the meantime, message us on WhatsApp.'}
+              </div>
+            )}
+            <p className="prose-related" style={{ borderTop: '1px solid var(--vs-line)', paddingTop: 20, marginTop: 40 }}>
+              Have a question about this policy? <Link to="/contact">Contact our studio team →</Link>
+            </p>
+          </article>
+        </div>
       </main>
       <Footer />
     </div>

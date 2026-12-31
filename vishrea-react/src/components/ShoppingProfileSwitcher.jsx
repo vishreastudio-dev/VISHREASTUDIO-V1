@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
+import { CheckIcon, ArrowIcon } from './NavIcons';
+
+const initialsFor = (name) => {
+  const clean = String(name || 'V').trim();
+  if (!clean) return 'V';
+  const parts = clean.split(/\s+/);
+  return parts.length > 1
+    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    : clean.slice(0, 1).toUpperCase();
+};
 
 export function ShoppingProfileSwitcher({ isMobile = false }) {
   const {
@@ -14,9 +24,7 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
   const containerRef = useRef(null);
-  const navigate = useNavigate();
 
-  // Close on click outside
   useEffect(() => {
     if (!open) return;
     const handleClick = (e) => {
@@ -32,7 +40,6 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
     };
   }, [open]);
 
-  // Close on Escape
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -41,11 +48,12 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
   }, [open]);
 
   const fullProfileName = activeSizeProfile?.name || (user ? 'My Wardrobe' : 'Standard');
-  const profileName = fullProfileName;
-  const shortProfileName = fullProfileName.length > 12 ? (fullProfileName.split(' ')[0] || fullProfileName.slice(0, 10)) : fullProfileName;
+  const shortProfileName =
+    fullProfileName.length > 12 ? fullProfileName.split(' ')[0] || fullProfileName.slice(0, 10) : fullProfileName;
   const clothingSize = activeSizeProfile?.clothing_size || 'M';
   const dressSize = activeSizeProfile?.category_sizes?.dresses || clothingSize;
   const pantSize = activeSizeProfile?.category_sizes?.pants || '30';
+  const fitPref = activeSizeProfile?.fit_preference || 'Regular';
 
   const handleSelect = async (profileId) => {
     if (profileId === activeSizeProfile?.id) {
@@ -104,43 +112,63 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
 
       {open && (
         <div
-          className="profile-switcher-dropdown"
+          className="profile-switcher-dropdown vs-profile-popover"
           role="menu"
           aria-label="Size Profiles"
         >
-          <div className="profile-switcher-header">
-            <span className="profile-switcher-eyebrow">ACTIVE SHOPPING PROFILE</span>
-            <div className="profile-switcher-active-summary">
-              <span className="profile-switcher-dot" />
-              <strong>{fullProfileName}</strong>
-              {activeSizeProfile?.is_primary && <span className="profile-primary-badge">PRIMARY</span>}
+          {/* Active Profile Luxury Card */}
+          <div className="vs-pp-hero">
+            <div className="vs-pp-hero-top">
+              <span className="vs-pp-avatar is-hero" aria-hidden="true">
+                {initialsFor(fullProfileName)}
+              </span>
+              <div className="vs-pp-hero-copy">
+                <span className="vs-pp-eyebrow">Active Shopping Profile</span>
+                <div className="vs-pp-hero-name-row">
+                  <strong>{fullProfileName}</strong>
+                  {activeSizeProfile?.is_primary && (
+                    <span className="vs-pp-badge">Primary</span>
+                  )}
+                  {!activeSizeProfile?.is_primary && activeSizeProfile?.relationship && activeSizeProfile.relationship !== 'self' && (
+                    <span className="vs-pp-badge is-subtle">{activeSizeProfile.relationship}</span>
+                  )}
+                </div>
+              </div>
             </div>
-            <div className="profile-sizes-summary-chips">
-              <span>Top: {clothingSize}</span>
-              <span>Dress: {dressSize}</span>
-              <span>Bottom: {pantSize}</span>
-              <span>Fit: {activeSizeProfile?.fit_preference || 'Regular'}</span>
+
+            <div className="vs-pp-metrics">
+              <div><small>Top</small><strong>{clothingSize}</strong></div>
+              <div><small>Dress</small><strong>{dressSize}</strong></div>
+              <div><small>Bottom</small><strong>{pantSize}</strong></div>
+              <div><small>Fit</small><strong>{fitPref}</strong></div>
             </div>
           </div>
 
-          <div className="profile-filter-toggle-row">
-            <label className="profile-filter-toggle-label">
+          {/* Sleek Filter Switch */}
+          <label className="vs-pp-switch-row">
+            <span className="vs-pp-switch-copy">
+              <strong>Filter catalogue by size</strong>
+              <small>Only show pieces that fit {shortProfileName}</small>
+            </span>
+            <span className={`vs-pp-switch${sizeFilterEnabled ? ' is-on' : ''}`}>
               <input
                 type="checkbox"
                 checked={sizeFilterEnabled}
                 onChange={(e) => setSizeFilterEnabled(e.target.checked)}
+                aria-label={`Filter catalogue to fit ${fullProfileName}`}
               />
-              <span>Filter catalogue to fit {profileName}</span>
-            </label>
-          </div>
+              <span className="vs-pp-switch-thumb" aria-hidden="true" />
+            </span>
+          </label>
 
-          <div className="profile-list-section">
-            <span className="profile-list-heading">
+          {/* Profile List */}
+          <div className="vs-pp-section">
+            <span className="vs-pp-section-label">
               {user ? 'Switch Profile' : 'Sign in for Profiles'}
             </span>
 
             {user ? (
-              <div className="profile-list-items" role="radiogroup">
+              <div className="vs-pp-list" role="radiogroup">
                 {(sizeProfiles || []).map((p) => {
                   const isActive = p.id === activeSizeProfile?.id;
                   const pTop = p.clothing_size || 'M';
@@ -154,37 +182,36 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
                       role="radio"
                       aria-checked={isActive}
                       disabled={switching}
-                      className={`profile-item-btn ${isActive ? 'is-active' : ''}`}
+                      className={`vs-pp-item${isActive ? ' is-active' : ''}`}
                       onClick={() => handleSelect(p.id)}
                     >
-                      <div className="profile-item-info">
-                        <div className="profile-item-title-row">
-                          <span className="profile-item-name">{p.name}</span>
-                          {p.is_primary && <span className="profile-tag-pill">My Wardrobe</span>}
-                          {p.relationship && p.relationship !== 'self' && (
-                            <span className="profile-relation-pill">{p.relationship}</span>
+                      <span className="vs-pp-avatar" aria-hidden="true">
+                        {initialsFor(p.name)}
+                      </span>
+                      <div className="vs-pp-item-copy">
+                        <div className="vs-pp-item-title">
+                          <span>{p.name}</span>
+                          {p.is_primary && <span className="vs-pp-pill is-wardrobe">My Wardrobe</span>}
+                          {!p.is_primary && p.relationship && p.relationship !== 'self' && (
+                            <span className="vs-pp-pill">{p.relationship}</span>
                           )}
                         </div>
-                        <div className="profile-item-sizes-row">
-                          Top {pTop} · Dress {pDress} · Bottom {pBottom}
-                        </div>
+                        <small>Top {pTop} · Dress {pDress} · Bottom {pBottom}</small>
                       </div>
-                      <div className="profile-item-radio">
-                        {isActive && <span className="radio-inner" />}
-                      </div>
+                      <span className={`vs-pp-check${isActive ? ' is-active' : ''}`} aria-hidden="true">
+                        {isActive && <CheckIcon size={12} />}
+                      </span>
                     </button>
                   );
                 })}
               </div>
             ) : (
-              <div style={{ padding: '8px 12px 14px', fontSize: 12, color: 'var(--muted, #666)' }}>
-                <p style={{ margin: '0 0 10px', lineHeight: 1.5 }}>
-                  Sign in to create custom size profiles for yourself, friends, and family.
-                </p>
+              <div className="vs-pp-guest">
+                <p>Save custom sizes for yourself, friends, and family to shop effortlessly.</p>
                 <Link
                   to="/login"
                   className="button button-dark"
-                  style={{ width: '100%', textAlign: 'center', padding: '10px', fontSize: 11 }}
+                  style={{ width: '100%' }}
                   onClick={() => setOpen(false)}
                 >
                   Sign In / Create Account
@@ -194,20 +221,21 @@ export function ShoppingProfileSwitcher({ isMobile = false }) {
           </div>
 
           {user && (
-            <div className="profile-switcher-footer">
+            <div className="vs-pp-footer">
               <Link
                 to="/account#size-profiles"
-                className="profile-footer-action-link"
+                className="vs-pp-add-btn"
                 onClick={() => setOpen(false)}
               >
-                + Add Someone Else (Friend, Family)
+                <span>+ Add friend or family</span>
               </Link>
               <Link
                 to="/account#size-profiles"
-                className="profile-footer-manage-link"
+                className="vs-pp-manage-link"
                 onClick={() => setOpen(false)}
               >
-                Manage All Profiles →
+                <span>Manage profiles</span>
+                <ArrowIcon />
               </Link>
             </div>
           )}

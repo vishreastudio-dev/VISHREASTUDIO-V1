@@ -1,10 +1,21 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import {
+  AccountIcon,
+  OrdersIcon,
+  MembershipIcon,
+  WardrobeIcon,
+  ColourPaletteIcon,
+  GiftingIcon,
+} from './NavIcons';
 
 export const AccountNav = () => (
-  <nav className="account-nav" aria-label="Account">
+  <nav className="account-nav vs-account-nav" aria-label="Account">
     <p className="account-nav-heading">MY VISHREA</p>
-    <NavLink to="/account" end>Overview</NavLink>
+    <NavLink to="/account" end>
+      <span className="vs-anav-icon"><AccountIcon /></span>
+      <span>Overview</span>
+    </NavLink>
     <a
       href="#size-profiles"
       onClick={(e) => {
@@ -15,11 +26,21 @@ export const AccountNav = () => (
         }
       }}
     >
-      Wearer profiles
+      <span className="vs-anav-icon"><AccountIcon /></span>
+      <span>Wearer profiles</span>
     </a>
-    <NavLink to="/orders">Orders &amp; exchanges</NavLink>
-    <NavLink to="/membership">Membership &amp; credits</NavLink>
-    <NavLink to="/wardrobe">Wardrobe Bag</NavLink>
+    <NavLink to="/orders">
+      <span className="vs-anav-icon"><OrdersIcon /></span>
+      <span>Orders &amp; exchanges</span>
+    </NavLink>
+    <NavLink to="/membership">
+      <span className="vs-anav-icon"><MembershipIcon /></span>
+      <span>Membership &amp; credits</span>
+    </NavLink>
+    <NavLink to="/wardrobe">
+      <span className="vs-anav-icon"><WardrobeIcon /></span>
+      <span>Wardrobe Bag</span>
+    </NavLink>
     <Link
       to="/account#referrals"
       onClick={(e) => {
@@ -30,9 +51,13 @@ export const AccountNav = () => (
         }
       }}
     >
-      Refer a friend
+      <span className="vs-anav-icon"><GiftingIcon /></span>
+      <span>Refer a friend</span>
     </Link>
-    <NavLink to="/skin-tone">Colour profile</NavLink>
+    <NavLink to="/skin-tone">
+      <span className="vs-anav-icon"><ColourPaletteIcon /></span>
+      <span>Colour profile</span>
+    </NavLink>
   </nav>
 );
 

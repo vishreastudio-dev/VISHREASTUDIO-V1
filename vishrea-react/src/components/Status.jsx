@@ -19,8 +19,9 @@ export const ErrorState = ({ error, onRetry, title = 'Something went wrong' }) =
   </div>
 );
 
-export const EmptyState = ({ title, children, action }) => (
-  <div className="state-block state-empty">
+export const EmptyState = ({ title, children, action, illustration }) => (
+  <div className="state-block state-empty vs-empty-state">
+    {illustration && <div className="vs-empty-illustration">{illustration}</div>}
     <strong>{title}</strong>
     {children && <p>{children}</p>}
     {action}

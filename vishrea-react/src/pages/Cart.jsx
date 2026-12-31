@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { Header, Footer } from '../components/Layout';
 import { EmptyState, InlineMessage } from '../components/Status';
+import { EmptyBagIllustration } from '../components/Illustrations';
 import { imageFor } from '../lib/imageFor';
 import { formatINR } from '../lib/api';
 import { usePageSeo } from '../lib/usePageSeo';
@@ -46,10 +47,14 @@ export const Cart = () => {
       <main id="main-content" className="checkout-page two-col">
         <div>
           <p className="eyebrow">YOUR BAG</p>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '8px 0 24px' }}>Pieces you've chosen.</h1>
+          <h1 style={{ fontFamily: 'var(--vs-font-serif)', fontWeight: 400, margin: '8px 0 24px', fontSize: 'clamp(36px, 4.5vw, 52px)' }}>Pieces you've chosen.</h1>
 
           {!cart.length ? (
-            <EmptyState title="Your bag is waiting." action={<Link className="button button-dark" to="/catalogue">Shop the edit</Link>}>
+            <EmptyState
+              illustration={<EmptyBagIllustration />}
+              title="Your bag is waiting."
+              action={<Link className="button button-dark" to="/catalogue">Shop the edit</Link>}
+            >
               Explore the latest Vishrea edit and save a one-of-one piece.
             </EmptyState>
           ) : (

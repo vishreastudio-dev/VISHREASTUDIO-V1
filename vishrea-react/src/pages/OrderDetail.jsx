@@ -142,9 +142,11 @@ export const OrderDetail = () => {
   if (loading && !data) return (<div><Header /><LoadingState label="Loading order…" minHeight="60vh" /><Footer /></div>);
   if (error?.status === 404 || error?.status === 400) return <NotFound />;
   if (error) return (<div><Header /><ErrorState error={error} onRetry={reload} /><Footer /></div>);
+  if (!data?.order) return (<div><Header /><LoadingState label="Loading order…" minHeight="60vh" /><Footer /></div>);
 
   const o = data.order;
   const inv = data.invoice;
+  const orderItems = Array.isArray(o.items) ? o.items : [];
   const latestExchange = (o.exchanges || [])[0];
   const openExchange = (o.exchanges || []).find((x) => ['requested', 'review', 'approved'].includes(x.status));
   const canPay = o.payment_status === 'pending' && new Date(o.payment_expires_at) > new Date();
@@ -157,7 +159,7 @@ export const OrderDetail = () => {
         <section className="account-content" style={{ display: 'grid', gap: 24 }}>
           <div className="no-print">
             <Link to="/orders" className="text-link" style={{ fontSize: 11 }}>← All orders</Link>
-            <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '8px 0 6px', fontSize: 40 }}>Order <span style={{ fontFamily: 'Inter, system-ui, sans-serif', fontVariantNumeric: 'lining-nums tabular-nums' }}>{o.order_number || `#${o.id.slice(0, 8).toUpperCase()}`}</span></h1>
+            <h1 style={{ fontFamily: 'var(--vs-font-serif)', fontWeight: 400, margin: '8px 0 6px', fontSize: 40 }}>Order <span style={{ fontFamily: 'var(--vs-font-sans)', fontVariantNumeric: 'lining-nums tabular-nums' }}>{o.order_number || `#${o.id.slice(0, 8).toUpperCase()}`}</span></h1>
             <span className={`status ${statusTone(o.payment_status === 'paid' ? o.status : o.payment_status)}`}>{statusText(o)}</span>
             <InlineMessage tone={msg.tone}>{msg.text}</InlineMessage>
             {canPay && (
@@ -174,7 +176,7 @@ export const OrderDetail = () => {
           <div className="invoice-sheet">
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
               <div>
-                <strong style={{ fontFamily: 'Georgia, serif', letterSpacing: '.14em' }}>{inv?.seller_legal_name || 'VISHREA STUDIO'}</strong>
+                <strong style={{ fontFamily: 'var(--vs-font-serif)', letterSpacing: '.14em' }}>{inv?.seller_legal_name || 'VISHREA STUDIO'}</strong>
                 {inv?.seller_address && <p style={{ fontSize: 12, margin: '4px 0 0', whiteSpace: 'pre-line' }}>{inv.seller_address}</p>}
                 <p style={{ fontSize: 12, color: 'var(--muted)', margin: '6px 0 0' }}>{inv ? `Tax invoice ${inv.invoice_number}` : 'Order summary'}</p>
                 {inv?.seller_gstin && <p style={{ fontSize: 12, margin: 0 }}>GSTIN {inv.seller_gstin}</p>}
@@ -196,7 +198,7 @@ export const OrderDetail = () => {
                 <tr><th>Item</th><th>HSN</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">GST</th><th className="num">Amount</th></tr>
               </thead>
               <tbody>
-                {o.items.map((it, i) => (
+                {orderItems.map((it, i) => (
                   <tr key={i}>
                     <td>{it.name}{it.variant_label ? ` · ${it.variant_label}` : ''}{it.sku ? <small style={{ display: 'block', color: 'var(--muted)' }}>{it.sku}</small> : null}</td>
                     <td>{it.hsn_code || '6204'}</td>
@@ -222,7 +224,7 @@ export const OrderDetail = () => {
 
           {o.status === 'delivered' && (
             <section className="no-print" style={{ border: '1px solid var(--line)', padding: 20 }}>
-              <h2 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '0 0 10px' }}>Exchange or report damage</h2>
+              <h2 style={{ fontFamily: 'var(--vs-font-serif)', fontWeight: 400, margin: '0 0 10px' }}>Exchange or report damage</h2>
               {latestExchange?.status === 'not_approved' ? (
                 <div style={{ background: '#fef2f2', border: '1px solid #fecaca', padding: '14px 16px', borderRadius: 4 }}>
                   <strong style={{ color: '#991b1b', fontSize: 13, display: 'block', marginBottom: 4 }}>Exchange Not Approved</strong>

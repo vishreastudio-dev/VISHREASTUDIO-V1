@@ -9,6 +9,13 @@ import { useApi } from '../lib/useApi';
 import { clearFieldErrors, clearOnInput, markFieldError } from '../lib/fieldErrors';
 import { openRazorpay } from '../lib/payments';
 import { afterGiftPaid, blankGiftPurchase } from '../lib/giftPurchase';
+import {
+  GiftingHeroVisual,
+  GiftStepSend,
+  GiftStepWrap,
+  GiftStepRedeem,
+} from '../components/Illustrations';
+import { StudioCtaBand } from '../components/StudioCtaBand';
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const PHONE_RE = /^[+\d\s()-]{7,20}$/;
@@ -219,12 +226,42 @@ export const Gifting = () => {
           <span aria-hidden="true">/</span>
           <span aria-current="page">Gifting</span>
         </nav>
-        <p className="eyebrow">Gifting</p>
-        <h1 className="gift-title">Give someone the Walkin Wardrobe.</h1>
-        <p className="gift-lead">
-          Tell us who the gift is for. The studio confirms the details with you, sends an invoice
-          {giftOptions.length ? ` (${giftOptions.map((o) => `${formatINR(o.total)} for ${o.months} month${o.months === 1 ? '' : 's'}`).join(' or ')} per membership)` : ''}, and then shares a private link the recipient uses to activate their membership.
-        </p>
+        <div className="vs-editorial-split-hero">
+          <div>
+            <p className="eyebrow">Gifting</p>
+            <h1 className="gift-title">Give someone the Walkin Wardrobe.</h1>
+            <p className="gift-lead">
+              Tell us who the gift is for. The studio confirms the details with you, sends an invoice
+              {giftOptions.length ? ` (${giftOptions.map((o) => `${formatINR(o.total)} for ${o.months} month${o.months === 1 ? '' : 's'}`).join(' or ')} per membership)` : ''}, and then shares a private link the recipient uses to activate their membership.
+            </p>
+          </div>
+          <div className="vs-editorial-split-art">
+            <GiftingHeroVisual />
+          </div>
+        </div>
+
+        <section className="vs-page-journey" aria-label="How gifting works">
+          <div className="vs-mship-journey-grid">
+            <article className="vs-journey-step">
+              <GiftStepSend size={104} />
+              <span className="vs-journey-num">01</span>
+              <h3>Pre-book months</h3>
+              <p>Paid once with no autopay. Choose whether to send her a private link or shop with her wearer profile.</p>
+            </article>
+            <article className="vs-journey-step">
+              <GiftStepWrap size={104} />
+              <span className="vs-journey-num">02</span>
+              <h3>Add a personal note</h3>
+              <p>Include a handwritten message card and gift packaging with zero prices printed on the slip.</p>
+            </article>
+            <article className="vs-journey-step">
+              <GiftStepRedeem size={104} />
+              <span className="vs-journey-num">03</span>
+              <h3>Private activation</h3>
+              <p>She receives a private link to activate her Walkin Wardrobe and receive 4 credits per month.</p>
+            </article>
+          </div>
+        </section>
 
         <section className="membership-grid gift-grid">
           <article className="membership-plan">
@@ -294,6 +331,13 @@ export const Gifting = () => {
           </article>
         </section>
       </main>
+      <StudioCtaBand
+        eyebrow="Bespoke & Bridal Gifting"
+        title="Planning a curated gift box?"
+        description="Speak directly with our Bengaluru atelier for custom handwritten notes, bridal trousseaus, or corporate team gifting."
+        primaryTo="/catalogue"
+        primaryLabel="Explore gift-worthy pieces"
+      />
       <Footer />
     </div>
   );

@@ -1,4 +1,5 @@
 import React from 'react';
+import { CheckIcon } from './NavIcons';
 
 const fmt = (iso) =>
   iso ? new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
@@ -39,7 +40,7 @@ function CourierLink({ courier, url }) {
 function Step({ index, label, at, detail, state, pulse, children }) {
   return (
     <li className={`tracker-step is-${state}${pulse ? ' is-updated' : ''}`} aria-current={state === 'current' ? 'step' : undefined}>
-      <span className="tracker-dot" aria-hidden="true">{state === 'done' ? '✓' : index + 1}</span>
+      <span className="tracker-dot" aria-hidden="true">{state === 'done' ? <CheckIcon size={12} /> : index + 1}</span>
       <div className="tracker-body">
         <strong>{label}</strong>
         {at && <time dateTime={at}>{fmt(at)}</time>}

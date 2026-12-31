@@ -14,7 +14,9 @@ import { TryTheLook } from '../components/home/TryTheLook';
 import { PickAPiece } from '../components/home/PickAPiece';
 import { FeelTheDrape } from '../components/home/FeelTheDrape';
 import { StyleInMotion } from '../components/home/StyleInMotion';
-import { HomeFaqAccordion } from '../components/home/HomeFaqAccordion';
+import { StarIcon, ArrowIcon } from '../components/NavIcons';
+import { MembershipIllustration } from '../components/Illustrations';
+import { StudioCtaBand } from '../components/StudioCtaBand';
 
 const CATEGORIES = [
   { slug: 'coord-sets', name: 'Co-ord Sets', tagline: 'STARTING ₹1,850 • MATCH & STYLE', cls: 'cat-coords' },
@@ -41,7 +43,7 @@ const StaticHero = () => {
     <section className="hero">
       <div className="hero-copy">
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 12px', background: 'var(--soft, #faf9f8)', border: '1px solid var(--line, #ebe6e1)', borderRadius: 20, fontSize: 12, fontWeight: 600, color: 'var(--ink, #121112)', marginBottom: 14 }}>
-          <span style={{ color: 'var(--gold, #b89560)' }}>5.0 ★</span>
+          <span style={{ color: 'var(--vs-gold, #b89560)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>5.0 <StarIcon size={12} /></span>
           <span>47 Verified Google Reviews</span>
           <span style={{ color: 'var(--line, #ebe6e1)' }}>·</span>
           <span>Bengaluru Atelier</span>
@@ -77,9 +79,9 @@ const StaticHero = () => {
 
 function HomeHero() {
   const [hint] = useState(takeHeroHint);
-  const req = useApi('/api/homepage-carousel', { enabled: hint !== 'none', maxAge: 30_000 });
+  const req = useApi('/api/homepage-carousel', { enabled: hint !== 'none', maxAge: 60_000 });
   if (hint === 'none') return <StaticHero />;
-  if (req.loading && !req.data) return <div className="hero-carousel-placeholder" aria-hidden="true" />;
+  if (req.loading && !req.data) return <StaticHero />;
   const slides = req.data?.slides || [];
   if (req.error || !slides.length) return <StaticHero />;
   const first = slides[0];
@@ -183,13 +185,26 @@ export const Home = () => {
         {/* 4. Words From Real Customers (Retained content & functionality) */}
         <ReviewsTicker />
 
-        {/* 5. Walkin Wardrobe Membership (Retained content & functionality) */}
-        <section className="editorial-strip" aria-labelledby="membership-title">
-          <div>
+        {/* 5. Walkin Wardrobe Membership */}
+        <section className="editorial-strip vs-home-mship-strip" aria-labelledby="membership-title">
+          <div className="vs-home-mship-copy">
+            <div className="vs-editorial-emblem">
+              <MembershipIllustration size={120} />
+            </div>
             <p className="eyebrow">Walkin Wardrobe membership</p>
             <h2 id="membership-title">A wardrobe that keeps moving with you.</h2>
-            <p>₹1,799 a month for four wardrobe credits each paid month and free studio pickup. Stay a member into your 6th month and one piece is free.</p>
-            <Link className="button button-light" to="/membership">How membership works</Link>
+            <p className="vs-home-mship-lead">
+              ₹1,799 a month for four wardrobe credits each paid month and free studio pickup. Stay a member into your 6th month and one piece is free.
+            </p>
+            <div className="vs-home-mship-facts">
+              <div><strong>4</strong><span>Credits / month</span></div>
+              <div><strong>Free</strong><span>Studio pickup</span></div>
+              <div><strong>6th Mo</strong><span>Complimentary piece</span></div>
+            </div>
+            <Link className="button vs-home-mship-btn" to="/membership">
+              <span>How membership works</span>
+              <ArrowIcon />
+            </Link>
           </div>
           <img
             src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=80"
@@ -212,6 +227,9 @@ export const Home = () => {
           videos={videos}
           instagram={instagram}
         />
+
+        {/* 8. Editorial Private Styling CTA Band */}
+        <StudioCtaBand />
 
       </main>
       <Footer />

@@ -10,13 +10,15 @@ import { usePageSeo } from '../lib/usePageSeo';
 import { clearOnInput, markFieldError } from '../lib/fieldErrors';
 import { SizeProfilesSection } from '../components/SizeProfilesSection';
 import { SITE } from '../site.config';
+import { CheckIcon } from '../components/NavIcons';
+import { AccountIllustration } from '../components/Illustrations';
 
 const Card = ({ label, value, children }) => (
-  <article className="account-card">
-    <small>{label}</small>
-    <strong>{value}</strong>
-    {children}
-  </article>
+  <div className="vs-ledger-cell">
+    <span className="vs-ledger-label">{label}</span>
+    <strong className="vs-ledger-value">{value}</strong>
+    <div className="vs-ledger-foot">{children}</div>
+  </div>
 );
 
 const EMPTY_WEARER = { name: '', relationship: '', size_label: '', bust_cm: '', waist_cm: '', hip_cm: '', length_cm: '' };
@@ -256,84 +258,64 @@ function StudioOffers({ offers, onApplyCode }) {
   const activeCount = offers.filter((o) => !o.is_redeemed).length;
 
   return (
-    <div className="account-panel" id="studio-offers" style={{ borderLeft: '3px solid #d4af37' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-        <div>
-          <span style={{ fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#b38b2d', fontWeight: 600 }}>PRIVATE ATELIER CLIENT PRIVILEGES</span>
-          <h2 style={{ margin: '4px 0 0', fontFamily: 'Georgia, serif' }}>Studio Offers &amp; VIP Access</h2>
-        </div>
+    <div className="account-panel" id="studio-offers">
+      <div className="vs-offers-head">
+        <h2>Studio offers</h2>
         {offers.length > 0 && (
-          <span style={{ fontSize: 11, background: '#f5f0ea', color: '#684523', padding: '4px 10px', borderRadius: 12, fontWeight: 500 }}>
-            {activeCount} active {activeCount === 1 ? 'privilege' : 'privileges'}
+          <span className="fine">
+            {activeCount} active
           </span>
         )}
       </div>
 
       {offers.length === 0 ? (
         <p className="fine" style={{ margin: 0 }}>
-          Special offers, private showroom discounts and bespoke promotions are distributed directly to clients by our concierge. When granted, your private codes appear here.
+          Private codes shared with you by the studio appear here.
         </p>
       ) : (
-        <div style={{ display: 'grid', gap: 14 }}>
+        <div className="vs-offers-list">
           {offers.map((off) => {
             const endsAt = off.ends_at ? new Date(off.ends_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : null;
-            const discountLabel = off.discount_type === 'percentage' ? `${off.discount_value}% OFF` : `₹${off.discount_value} OFF`;
+            const discountLabel = off.discount_type === 'percentage' ? `${off.discount_value}% off` : `₹${off.discount_value} off`;
             const isRedeemed = Boolean(off.is_redeemed);
             return (
-              <div
-                key={off.id || off.code}
-                style={{
-                  background: isRedeemed ? '#f9f9f9' : '#faf8f5',
-                  border: isRedeemed ? '1px solid #e0e0e0' : '1px solid #ebd9c8',
-                  opacity: isRedeemed ? 0.75 : 1,
-                  padding: '16px 20px',
-                  borderRadius: 4,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 16,
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                    <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: 16, letterSpacing: '0.1em', color: '#1c1b1a', background: '#fff', padding: '3px 8px', border: isRedeemed ? '1px dashed #bbb' : '1px dashed #d4af37' }}>
-                      {off.code}
-                    </span>
-                    <strong style={{ color: isRedeemed ? '#888' : '#8c2438', fontSize: 14 }}>{discountLabel}</strong>
+              <div key={off.id || off.code} className={`vs-offer-row${isRedeemed ? ' is-redeemed' : ''}`}>
+                <div className="vs-offer-info">
+                  <div className="vs-offer-code-line">
+                    <span className="vs-offer-code">{off.code}</span>
+                    <span className="vs-offer-val">{discountLabel}</span>
                     {isRedeemed && (
-                      <span style={{ fontSize: 10, background: '#e2e2e2', color: '#555', padding: '2px 8px', borderRadius: 10, fontWeight: 600, letterSpacing: '0.05em' }}>
-                        REDEEMED ✓
-                      </span>
+                      <span className="vs-offer-used">Used</span>
                     )}
                   </div>
-                  <h4 style={{ margin: '4px 0 2px', fontSize: 14, fontWeight: 600, color: isRedeemed ? '#777' : '#2c2523' }}>{off.title || 'Exclusive Studio Offer'}</h4>
-                  {off.description && <p style={{ margin: '2px 0 4px', fontSize: 12, color: '#6e655f' }}>{off.description}</p>}
-                  {endsAt && <span style={{ fontSize: 11, color: '#887d77' }}>{isRedeemed ? 'Used on previous order' : `Valid until ${endsAt}`}</span>}
+                  <h3>{off.title || 'Studio offer'}</h3>
+                  {off.description && <p>{off.description}</p>}
+                  {endsAt && <span className="fine">{isRedeemed ? 'Used on a previous order' : `Valid until ${endsAt}`}</span>}
                 </div>
 
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  {!isRedeemed && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => copyCode(off.code)}
-                        className="button button-outline"
-                        style={{ fontSize: 11, padding: '8px 14px', textTransform: 'uppercase', letterSpacing: '0.08em' }}
-                      >
-                        {copied === off.code ? 'Copied ✓' : 'Copy Code'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onApplyCode(off.code)}
-                        className="button button-dark"
-                        style={{ fontSize: 11, padding: '8px 14px', textTransform: 'uppercase', letterSpacing: '0.08em' }}
-                      >
-                        Apply &amp; Shop →
-                      </button>
-                    </>
-                  )}
-                </div>
+                {!isRedeemed && (
+                  <div className="vs-offer-actions">
+                    <button
+                      type="button"
+                      onClick={() => copyCode(off.code)}
+                      className="vs-quiet-link"
+                    >
+                      {copied === off.code ? (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          Copied <CheckIcon size={12} />
+                        </span>
+                      ) : 'Copy code'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onApplyCode(off.code)}
+                      className="button button-dark"
+                      style={{ minHeight: 38, padding: '0 18px', borderRadius: 0 }}
+                    >
+                      Apply
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -373,9 +355,15 @@ export const Account = () => {
       <main id="main-content" className="account-page account-layout">
         <AccountNav />
         <section className="account-content">
-          <p className="eyebrow">YOUR WARDROBE</p>
-          <h1 className="account-h1">Welcome, {account.data?.profile?.full_name || user?.name || 'there'}.</h1>
-          <p className="account-lead">{user?.email} · Manage your details, wardrobe, orders and colour profile.</p>
+          <header className="vs-quiet-header vs-quiet-header-art">
+            <div>
+              <h1 className="account-h1">Welcome, {account.data?.profile?.full_name || user?.name || 'there'}.</h1>
+              <p className="account-lead">{user?.email}</p>
+            </div>
+            <div className="vs-quiet-art" aria-hidden="true">
+              <AccountIllustration size={126} />
+            </div>
+          </header>
 
           {account.loading && !account.data ? (
             <LoadingState />
@@ -383,14 +371,25 @@ export const Account = () => {
             <ErrorState error={account.error} onRetry={account.reload} />
           ) : (
             <>
-              <div className="account-cards">
-                <Card label="Membership" value={String(membership.status || 'inactive').replace('_', ' ')}>
-                  {membership.paid_through && ['active', 'paused'].includes(membership.status) && <span className="fine">Paid until {new Date(membership.paid_through).toLocaleDateString('en-IN')}</span>}
-                  <Link to="/membership" className="text-link">Manage membership →</Link>
+              <div className="vs-ledger-strip">
+                <Card
+                  label="Membership"
+                  value={String(membership.status || 'inactive').replace('_', ' ')}
+                >
+                  {membership.paid_through && ['active', 'paused'].includes(membership.status) && (
+                    <span className="fine">Until {new Date(membership.paid_through).toLocaleDateString('en-IN')}</span>
+                  )}
+                  <Link to="/membership" className="vs-quiet-link">Manage</Link>
                 </Card>
-                <Card label="Credits" value={membership.credits_balance ?? 0}><span className="fine">Available wardrobe credits</span></Card>
-                <Card label="Free-piece rewards" value={rewards.available}><Link to="/wardrobe" className="text-link">Wardrobe Bag →</Link></Card>
-                <Card label="Orders" value={orders.data?.total ?? '—'}><Link to="/orders" className="text-link">View order history →</Link></Card>
+                <Card label="Credits" value={membership.credits_balance ?? 0}>
+                  <span className="fine">Available to redeem</span>
+                </Card>
+                <Card label="Rewards" value={rewards.available}>
+                  <Link to="/wardrobe" className="vs-quiet-link">Open wardrobe</Link>
+                </Card>
+                <Card label="Orders" value={orders.data?.total ?? '—'}>
+                  <Link to="/orders" className="vs-quiet-link">View history</Link>
+                </Card>
               </div>
               <StudioOffers offers={myOffers} onApplyCode={handleApplyOffer} />
               <ProfileForm profile={account.data?.profile} user={user} notifications={account.data?.notifications} onSaved={account.reload} />

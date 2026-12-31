@@ -221,7 +221,7 @@ export const Checkout = () => {
       <main id="main-content" className="checkout-page two-col">
         <section>
           <p className="eyebrow">CHECKOUT</p>
-          <h1 style={{ fontFamily: 'Georgia, serif', fontWeight: 400, margin: '8px 0 24px' }}>Make it yours.</h1>
+          <h1 style={{ fontFamily: 'var(--vs-font-serif)', fontWeight: 400, margin: '8px 0 24px', fontSize: 'clamp(36px, 4.5vw, 52px)' }}>Make it yours.</h1>
 
           {phase === 'dismissed' ? (
             <div style={{ border: '1px solid var(--line)', padding: 24, display: 'grid', gap: 12 }}>

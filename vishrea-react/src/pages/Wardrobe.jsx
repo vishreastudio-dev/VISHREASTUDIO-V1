@@ -18,7 +18,7 @@ const REWARD_STATUS = { available: 'Ready to use', reserved: 'In checkout', rede
 export const Wardrobe = () => {
   usePageSeo({ noIndex: true });
   const navigate = useNavigate();
-  const { user, refreshCart, addToCart } = useStore();
+  const { user, refreshCart } = useStore();
   const { items: localLikedItems } = useLikes();
   const { data, error, loading, reload, setData } = useApi('/api/wardrobe');
   const [sizes, setSizes] = useState({});
@@ -136,9 +136,13 @@ export const Wardrobe = () => {
       <main id="main-content" className="account-page account-layout">
         <AccountNav />
         <section className="account-content">
-          <p className="eyebrow">WARDROBE BAG</p>
-          <h1 className="account-h1">Pieces you’re saving.</h1>
-          <p className="account-lead">Save pieces here, then move them to your bag to buy, use a wardrobe credit (members, eligible pieces) or claim a free-piece reward.</p>
+          <header className="vs-quiet-header">
+            <h1 className="account-h1">Wardrobe</h1>
+            <p className="account-lead">
+              {items.length} saved {items.length === 1 ? 'piece' : 'pieces'}
+              {available.length > 0 ? ` · ${available.length} free-piece ${available.length === 1 ? 'reward' : 'rewards'} available` : ''}
+            </p>
+          </header>
 
           {rewards.length > 0 && (
             <div className="account-panel">
@@ -189,8 +193,8 @@ export const Wardrobe = () => {
 
           <InlineMessage tone={msg.tone}>{msg.text}</InlineMessage>
           {!user && (
-            <div style={{ background: '#faf6f3', border: '1px solid #e8dfd8', borderRadius: 8, padding: '12px 18px', marginBottom: 20, fontSize: 13, color: '#685f63' }}>
-              <span>You’re viewing pieces saved on this device. <Link to="/login?next=/wardrobe" style={{ color: '#7B1426', fontWeight: 600 }}>Sign in</Link> to sync your wardrobe across devices and use membership credits.</span>
+            <div style={{ background: 'var(--vs-cream, #f7f2ea)', border: '1px solid var(--vs-line, #e7dfd4)', borderRadius: 8, padding: '12px 18px', marginBottom: 20, fontSize: 13, color: 'var(--vs-muted, #655d60)' }}>
+              <span>You’re viewing pieces saved on this device. <Link to="/login?next=/wardrobe" style={{ color: 'var(--vs-charcoal, #1a1719)', textDecoration: 'underline', textUnderlineOffset: 3, fontWeight: 600 }}>Sign in</Link> to sync your wardrobe across devices and use membership credits.</span>
             </div>
           )}
           {loading && !data && !items.length ? (
@@ -198,51 +202,79 @@ export const Wardrobe = () => {
           ) : error && error.status !== 401 && !items.length ? (
             <ErrorState error={error} onRetry={reload} />
           ) : !items.length ? (
-            <EmptyState title={bag?.pieces > 0 ? 'No saved pieces yet.' : 'Your Wardrobe Bag is empty.'} action={<Link className="button button-dark" to="/catalogue">Find pieces to save</Link>}>
-              Use “Save to Wardrobe Bag” or the heart icon on any piece.
+            <EmptyState
+              title={bag?.pieces > 0 ? 'No saved pieces yet.' : 'Your wardrobe is empty.'}
+              action={<Link className="button button-dark" to="/catalogue">Browse collection</Link>}
+            >
+              Tap the heart icon on any piece to save it here.
             </EmptyState>
           ) : (
-            <div className="wardrobe-grid">
+            <div className="vs-wl-grid">
               {items.map((item) => {
                 const inStock = item.variants.filter((v) => v.in_stock);
                 const effectivePrice = inStock[0]?.sale_price_inr && inStock[0].sale_price_inr < inStock[0].price_inr
                   ? inStock[0].sale_price_inr
                   : inStock[0]?.price_inr;
+                const productHref = `/product/${encodeURIComponent(item.slug)}`;
 
                 return (
-                  <article key={item.product_id} className="wardrobe-card">
-                    <Link to={`/product/${encodeURIComponent(item.slug)}`} className="wardrobe-card-thumb">
-                      <img src={imageFor(item)} alt={item.name} width="160" height="200" />
-                    </Link>
-                    <div className="wardrobe-card-body">
+                  <article key={item.product_id} className={`vs-wl-card${!item.available ? ' is-sold' : ''}`}>
+                    <div className="vs-wl-media">
+                      <Link to={productHref} className="vs-wl-thumb">
+                        <img src={imageFor(item)} alt={item.name} width="360" height="450" loading="lazy" />
+                      </Link>
+                      {!item.available && <span className="vs-wl-sold-tag">Sold out</span>}
+                      <button
+                        type="button"
+                        className="vs-wl-remove"
+                        disabled={Boolean(busy)}
+                        onClick={() => remove(item)}
+                        aria-label={`Remove ${item.name} from wardrobe`}
+                        title="Remove"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                          <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <div className="vs-wl-meta">
                       <h3>
-                        <Link to={`/product/${encodeURIComponent(item.slug)}`}>{item.name}</Link>
+                        <Link to={productHref}>{item.name}</Link>
                       </h3>
+
                       {!item.available ? (
-                        <p className="inline-message error">Sold out</p>
+                        <div className="vs-wl-sold-foot">
+                          <p className="vs-wl-sub">Currently unavailable</p>
+                          <Link to="/catalogue" className="vs-quiet-link">Find similar</Link>
+                        </div>
                       ) : (
                         <>
                           {inStock.length > 1 ? (
-                            <label className="wardrobe-size">
-                              Size
-                              <select value={sizeFor(item)} onChange={(e) => setSizes((s) => ({ ...s, [item.product_id]: e.target.value }))}>
-                                {inStock.map((v) => (
-                                  <option key={v.id} value={v.id}>
-                                    {v.size_label} · {formatINR(v.sale_price_inr && v.sale_price_inr < v.price_inr ? v.sale_price_inr : v.price_inr)}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
+                            <select
+                              className="vs-wl-select"
+                              aria-label={`Size for ${item.name}`}
+                              value={sizeFor(item)}
+                              onChange={(e) => setSizes((s) => ({ ...s, [item.product_id]: e.target.value }))}
+                            >
+                              {inStock.map((v) => (
+                                <option key={v.id} value={v.id}>
+                                  {v.size_label} · {formatINR(v.sale_price_inr && v.sale_price_inr < v.price_inr ? v.sale_price_inr : v.price_inr)}
+                                </option>
+                              ))}
+                            </select>
                           ) : (
-                            <div className="wardrobe-price-tag">
-                              <span className="wardrobe-size-label">{inStock[0]?.size_label || 'Free Size'}</span>
-                              <span className="wardrobe-price-val">{formatINR(effectivePrice)}</span>
-                            </div>
+                            <p className="vs-wl-price-line">
+                              <strong>{formatINR(effectivePrice)}</strong>
+                              <span aria-hidden="true">·</span>
+                              <span>{inStock[0]?.size_label || 'Free Size'}</span>
+                            </p>
                           )}
-                          <div className="wardrobe-actions">
+
+                          <div className="vs-wl-actions">
                             <button
                               type="button"
-                              className="button button-dark"
+                              className="vs-wl-btn"
                               disabled={Boolean(busy)}
                               onClick={() => addToBag(item, 'none')}
                             >
@@ -251,35 +283,26 @@ export const Wardrobe = () => {
                             {isMember && item.credit_eligible && (
                               <button
                                 type="button"
-                                className="button button-outline"
+                                className="vs-wl-btn is-secondary"
                                 disabled={Boolean(busy)}
                                 onClick={() => addToBag(item, 'credit')}
                               >
-                                Add with 1 credit
+                                Use 1 credit
                               </button>
                             )}
                             {available.length > 0 && (item.reward_variant_ids || []).includes(sizeFor(item)) && (
                               <button
                                 type="button"
-                                className="button button-outline"
+                                className="vs-wl-btn is-secondary"
                                 disabled={Boolean(busy)}
                                 onClick={() => addToBag(item, 'reward')}
                               >
                                 Claim free piece
                               </button>
                             )}
-                            <button
-                              type="button"
-                              className="wardrobe-remove-btn"
-                              disabled={Boolean(busy)}
-                              onClick={() => remove(item)}
-                            >
-                              Remove
-                            </button>
                           </div>
-                          {!item.credit_eligible && <p className="wardrobe-note">Premium piece, not eligible for credits.</p>}
-                          {available.length > 0 && !(item.reward_variant_ids || []).includes(sizeFor(item)) && (
-                            <p className="wardrobe-note">This piece is not part of the free-piece selection.</p>
+                          {!item.credit_eligible && (
+                            <p className="vs-wl-note">Premium · not credit-eligible</p>
                           )}
                         </>
                       )}

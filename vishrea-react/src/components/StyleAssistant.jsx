@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { CloseIcon } from './NavIcons';
 
 const QUICK_STARTERS = [
   'Styling for an evening dinner',
@@ -347,7 +348,7 @@ export function StyleAssistant() {
                 }}
                 title="Close Concierge"
               >
-                ✕
+                <CloseIcon />
               </button>
             </div>
           </div>

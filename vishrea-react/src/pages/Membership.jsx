@@ -12,6 +12,20 @@ import { MANDATE_COPY } from '../lib/customerCopy';
 import { absoluteUrl } from '../site.config.js';
 import { MEMBERSHIP_FAQS } from '../content/faqs';
 import { Faq } from '../components/Faq';
+import {
+  MembershipHeroVisual,
+  MembershipJourneyCredits,
+  MembershipJourneyChoose,
+  MembershipJourneyMilestone,
+} from '../components/Illustrations';
+import {
+  CheckIcon,
+  OrdersIcon,
+  SparkleIcon,
+  WardrobeIcon,
+  ShieldIcon,
+} from '../components/NavIcons';
+import { StudioCtaBand } from '../components/StudioCtaBand';
 
 const FALLBACK_PLANS = [
   {
@@ -194,10 +208,10 @@ export const Membership = () => {
   const credits = data?.credits?.available ?? membership.credits_balance ?? 0;
   const offerText = plan.offer ? plan.offer.replace(/\s+—\s+/g, ': ') : null;
   const included = [
-    ['Monthly credits', 'Each credit is good for one piece from the shared rail. Choose 2, 3, or 4 credits per month. Unused credits carry over for a maximum of the next 30 days automatically; they cannot be refunded afterward and there is no refund of the money.'],
-    ['Early access to new drops', 'Option 3 members get early access to every new drop, including Premium pieces, before anyone else.'],
-    ['Shipping benefits', 'Option 1: ₹99 shipping (free on ₹1,499+). Option 2 & 3: free shipping when you ship all your monthly pieces together, or ₹99 otherwise. Studio pickup in Bengaluru is always free.'],
-    ['How billing works', `You pay for the first ${upfrontMonths} ${upfrontMonths > 1 ? 'months' : 'month'} when you join, then ${formatINR(monthly)} a month by UPI Autopay. Option 3 has a minimum 2-month lock-in.`],
+    [WardrobeIcon, 'Monthly credits', 'Each credit is good for one piece from the shared rail. Choose 2, 3, or 4 credits per month. Unused credits carry over for a maximum of the next 30 days automatically; they cannot be refunded afterward and there is no refund of the money.'],
+    [SparkleIcon, 'Early access to new drops', 'Option 3 members get early access to every new drop, including Premium pieces, before anyone else.'],
+    [OrdersIcon, 'Shipping benefits', 'Option 1: ₹99 shipping (free on ₹1,499+). Option 2 & 3: free shipping when you ship all your monthly pieces together, or ₹99 otherwise. Studio pickup in Bengaluru is always free.'],
+    [ShieldIcon, 'How billing works', `You pay for the first ${upfrontMonths} ${upfrontMonths > 1 ? 'months' : 'month'} when you join, then ${formatINR(monthly)} a month by UPI Autopay. Option 3 has a minimum 2-month lock-in.`],
   ];
 
   return (
@@ -216,6 +230,9 @@ export const Membership = () => {
                 It’s {formatINR(monthly)} a month including GST. You pay for the first {upfrontMonths} months when you join; after that it’s taken monthly by UPI Autopay.
                 You can cancel any time after the first {upfrontMonths} months.
               </p>
+              <div className="vs-mship-visual-wrap">
+                <MembershipHeroVisual />
+              </div>
               <dl className="mship-facts">
                 <div><dt>Credits</dt><dd>4 every paid month</dd></div>
                 <div><dt>New drops</dt><dd>48 hours early</dd></div>
@@ -287,54 +304,73 @@ export const Membership = () => {
           </div>
         </section>
 
+        {/* Visual 3-step illustrated journey */}
+        <section className="mship-section vs-mship-journey" aria-labelledby="vs-mship-journey-title">
+          <div className="vs-mship-journey-head">
+            <p className="mship-kicker">How it works</p>
+            <h2 className="mship-h2" id="vs-mship-journey-title">A rotating wardrobe, designed around you.</h2>
+          </div>
+          <div className="vs-mship-journey-grid">
+            <article className="vs-journey-step">
+              <MembershipJourneyCredits size={116} />
+              <span className="vs-journey-num">01</span>
+              <h3>Receive monthly credits</h3>
+              <p>Each paid month adds 2, 3, or 4 credits to your account automatically, ready to redeem across the shared rail.</p>
+            </article>
+            <article className="vs-journey-step">
+              <MembershipJourneyChoose size={116} />
+              <span className="vs-journey-num">02</span>
+              <h3>Pick your silhouettes</h3>
+              <p>Choose your pieces online or visit our Bengaluru atelier for a try-on. Ship together or pick up free in studio.</p>
+            </article>
+            <article className="vs-journey-step">
+              <MembershipJourneyMilestone size={116} />
+              <span className="vs-journey-num">03</span>
+              <h3>Unlock a free piece</h3>
+              <p>Stay active into your sixth consecutive month and receive one complimentary piece from the eligible selection.</p>
+            </article>
+          </div>
+        </section>
+
         {!running && canBuy && (
           <section className="mship-section" aria-label="Membership plans">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
+            <div className="vs-mship-plans-head">
+              <p className="mship-kicker">Choose your pace</p>
+              <h2 className="mship-h2">Three curated monthly tiers</h2>
+            </div>
+            <div className="vs-plan-grid">
               {plans.map((p, idx) => {
                 const isSelected = idx === selectedPlanIdx;
                 const badge = idx === 1 ? 'POPULAR' : idx === 2 ? 'BEST VALUE' : null;
                 return (
                   <div
                     key={p.id || idx}
-                    style={{
-                      border: isSelected ? '2px solid var(--ink, #1a1719)' : '1px solid var(--line, #e2dcd7)',
-                      borderRadius: 12,
-                      padding: 24,
-                      background: isSelected ? '#faf8f6' : '#fff',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      gap: 16,
-                      position: 'relative',
-                    }}
+                    className={`vs-plan-card${isSelected ? ' is-selected' : ''}`}
+                    onClick={() => setSelectedPlanIdx(idx)}
                   >
                     <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                        <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: '0.04em' }}>{p.name}</span>
-                        {badge && (
-                          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', padding: '3px 8px', borderRadius: 999, background: 'var(--ink, #1a1719)', color: '#fff' }}>
-                            {badge}
-                          </span>
-                        )}
+                      <div className="vs-plan-top">
+                        <span className="vs-plan-name">{p.name}</span>
+                        {badge && <span className="vs-plan-badge">{badge}</span>}
                       </div>
-                      <div style={{ fontSize: 28, fontWeight: 600, marginBottom: 4 }}>
-                        {formatINR(p.monthly_price)} <span style={{ fontSize: 13, fontWeight: 400, color: 'var(--muted, #666)' }}>/ month</span>
+                      <div className="vs-plan-price">
+                        {formatINR(p.monthly_price)} <span>/ month</span>
                       </div>
-                      <p style={{ fontSize: 12.5, color: 'var(--muted, #666)', margin: '0 0 16px' }}>{p.offer}</p>
-                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8, fontSize: 13 }}>
-                        <li>✓ {p.credits_per_month} credits per month</li>
-                        <li>✓ {p.shipping}</li>
-                        <li>✓ Unused credits carry over up to 30 days</li>
-                        {idx === 2 && <li>✓ Early access to new drops</li>}
-                        {idx === 2 && <li>✓ Minimum 2 months lock-in</li>}
+                      <p className="vs-plan-offer">{p.offer}</p>
+                      <ul className="vs-plan-list">
+                        <li><CheckIcon /> <span>{p.credits_per_month} credits per month</span></li>
+                        <li><CheckIcon /> <span>{p.shipping}</span></li>
+                        <li><CheckIcon /> <span>Unused credits carry over up to 30 days</span></li>
+                        {idx === 2 && <li><CheckIcon /> <span>Early access to new drops</span></li>}
+                        {idx === 2 && <li><CheckIcon /> <span>Minimum 2 months lock-in</span></li>}
                       </ul>
                     </div>
                     <button
                       type="button"
-                      className={isSelected ? 'mship-button' : 'button button-outline'}
-                      style={{ width: '100%', padding: '11px 16px', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase' }}
+                      className={isSelected ? 'mship-button' : 'button button-outline vs-plan-btn'}
                       disabled={action.pending}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setSelectedPlanIdx(idx);
                         handleAction('activate', p).catch(() => {});
                       }}
@@ -377,6 +413,18 @@ export const Membership = () => {
                   <span className="mship-label">Free piece in month six</span>
                   <strong>Month {milestone.current_month} of 6</strong>
                 </div>
+                <div className="vs-milestone-stamps" role="img" aria-label={`Month ${milestone.current_month} of 6`}>
+                  {[1, 2, 3, 4, 5, 6].map((n) => {
+                    const earned = milestone.current_month >= n;
+                    const isGift = n === 6;
+                    return (
+                      <div key={n} className={`vs-milestone-node${earned ? ' is-earned' : ''}${isGift ? ' is-gift' : ''}`}>
+                        <span>{isGift ? <SparkleIcon size={13} /> : earned ? <CheckIcon size={12} /> : n}</span>
+                        <small>{isGift ? 'Free' : `M${n}`}</small>
+                      </div>
+                    );
+                  })}
+                </div>
                 <div className="mship-progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={6} aria-valuenow={milestone.current_month}>
                   <span style={{ width: `${(milestone.current_month / 6) * 100}%` }} />
                 </div>
@@ -412,10 +460,13 @@ export const Membership = () => {
           <div className="mship-features">
             <h2 className="mship-h2" id="mship-included-title">What’s included</h2>
             <div className="mship-feature-list">
-              {included.map(([title, desc]) => (
-                <div key={title} className="mship-feature">
-                  <h3>{title}</h3>
-                  <p>{desc}</p>
+              {included.map(([Icon, title, desc]) => (
+                <div key={title} className="mship-feature vs-mship-feature-card">
+                  <span className="vs-mship-feature-icon" aria-hidden="true"><Icon /></span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{desc}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -503,6 +554,13 @@ export const Membership = () => {
           <h2 id="mship-faq-title">Questions about membership</h2>
           <Faq items={MEMBERSHIP_FAQS} />
         </section>
+        <StudioCtaBand
+          eyebrow="Visit the Atelier"
+          title="Prefer to feel the fabrics first?"
+          description="Book a complimentary visit to our Bengaluru studio to explore the Walkin Wardrobe rail in person and pick your first pieces with our stylists."
+          primaryTo="/catalogue"
+          primaryLabel="Browse the rail"
+        />
       </main>
       <Footer />
     </div>

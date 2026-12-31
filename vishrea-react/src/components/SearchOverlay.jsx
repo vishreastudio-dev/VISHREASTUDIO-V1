@@ -5,6 +5,7 @@ import { api, cachedGet, isAbort } from '../lib/api';
 import { imageFor, srcSetFor } from '../lib/imageFor';
 import { clearRecent, readRecent, saveRecent } from '../lib/recentSearches';
 import { priceLabel } from './ProductCard';
+import { CloseIcon } from './NavIcons';
 
 const MIN_LENGTH = 2;
 const DEBOUNCE_MS = 220;
@@ -284,7 +285,7 @@ export function SearchOverlay({ onClose }) {
             </button>
           )}
           <button type="button" className="search-close" onClick={onClose} aria-label="Close search">
-            <span aria-hidden="true">✕</span>
+            <CloseIcon />
           </button>
         </form>
         <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
