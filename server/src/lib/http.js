@@ -45,7 +45,6 @@ const storageOrigin = (() => {
 function getCspDirectives() {
   const scriptSrc = [
     "'self'",
-    "'unsafe-inline'",
     "'wasm-unsafe-eval'",
     // In development / local testing, allow 'unsafe-eval' so browser QA extensions (e.g. Floto Design QA) and dev tools can evaluate scripts without CSP blocking.
     ...(!config.isProd ? ["'unsafe-eval'"] : []),
@@ -128,14 +127,10 @@ export function originGuard(req, res, next) {
 
   const source = req.headers.origin || originOf(req.headers.referer || '');
   if (source) {
-    const forwardedHost = req.headers['x-forwarded-host'];
-    const forwardedProto = req.headers['x-forwarded-proto'] || req.protocol;
-    const forwardedOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : null;
     const selfOrigin = `${req.protocol}://${req.headers.host}`;
-
     const isMatch =
       source === selfOrigin ||
-      (forwardedOrigin && source === forwardedOrigin) ||
+      (config.appOrigin && source === config.appOrigin) ||
       isAllowedOrigin(source);
 
     if (!isMatch) {

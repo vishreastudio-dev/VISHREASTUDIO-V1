@@ -1,6 +1,6 @@
 import express from 'express';
 import { db } from '../../lib/db.js';
-import { auth, AUTH_COOKIE, cookieOptions, generateOtp, hashOtp, otpMatches, isAdminRow, onAdminAllowlist, OTP_MAX_ATTEMPTS, OTP_TTL_MINUTES } from './auth.service.js';
+import { adminAllowlist, auth, AUTH_COOKIE, cookieOptions, generateOtp, hashOtp, otpMatches, isAdminRow, onAdminAllowlist, OTP_MAX_ATTEMPTS, OTP_TTL_MINUTES } from './auth.service.js';
 import { config } from '../../lib/config.js';
 import { sendOtpEmail } from '../../lib/notify.js';
 import { rateLimit } from '../../lib/rate-limit.js';
@@ -66,10 +66,9 @@ async function establishUserSession({ req, res, email, supabaseUserId = null }) 
     const adminExists = Boolean(
       (await c.query("SELECT 1 FROM profiles WHERE (is_admin OR role IN ('admin','owner')) AND is_active IS NOT false LIMIT 1")).rows[0]
     );
-    const allowlist = (process.env.ADMIN_ALLOWED_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-    if (!allowlist.includes('vishreastudio@gmail.com')) allowlist.push('vishreastudio@gmail.com');
+    const allowlist = adminAllowlist();
     const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || 'admin@vishrea.com').trim().toLowerCase();
-    const isConfiguredAdmin = allowlist.includes(normalizedEmail) || normalizedEmail === adminEmail;
+    const isConfiguredAdmin = Boolean(allowlist?.has(normalizedEmail)) || normalizedEmail === adminEmail;
     const shouldBeAdmin = (isConfiguredAdmin || (!adminExists && normalizedEmail === adminEmail)) && onAdminAllowlist(normalizedEmail);
 
     if (!p) {

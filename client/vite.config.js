@@ -6,7 +6,7 @@ export default defineConfig({
   envDir: '..',
   plugins: [react()],
   build: {
-    sourcemap: true,
+    sourcemap: false,
     rolldownOptions: {
       output: {
         manualChunks(id) {

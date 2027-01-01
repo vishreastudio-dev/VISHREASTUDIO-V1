@@ -22,7 +22,10 @@ function sslConfig() {
   const caFile = process.env.DATABASE_SSL_CA_FILE;
   if (caFile) return { ca: fs.readFileSync(caFile, 'utf8'), rejectUnauthorized: true };
   if (process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === 'true') return { rejectUnauthorized: true };
-  // Encrypted but unverified. Supply DATABASE_SSL_CA_FILE in production to verify the server certificate.
+  // Encrypted but unverified. Supply DATABASE_SSL_CA_FILE or DATABASE_SSL_REJECT_UNAUTHORIZED=true in production.
+  if (process.env.NODE_ENV === 'production') {
+    log.warn('db.ssl_unverified', { action: 'set DATABASE_SSL_CA_FILE or DATABASE_SSL_REJECT_UNAUTHORIZED=true to verify PostgreSQL TLS certificates' });
+  }
   return { rejectUnauthorized: false };
 }
 
