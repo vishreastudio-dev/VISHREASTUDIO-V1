@@ -10,8 +10,8 @@ test('Google Search Central: index.html has no <meta name="keywords">', () => {
   assert.equal(html.includes('<meta name="keywords"'), false, 'Deprecated meta keywords must not be present');
 });
 
-test('Google Search Central: lib/seo.js has no <meta name="keywords">', () => {
-  const code = fs.readFileSync('lib/seo.js', 'utf8');
+test('Google Search Central: server/src/lib/seo.js has no <meta name="keywords">', () => {
+  const code = fs.readFileSync('server/src/lib/seo.js', 'utf8');
   assert.equal(code.includes('<meta name="keywords"'), false, 'Deprecated meta keywords must not be present');
 });
 
