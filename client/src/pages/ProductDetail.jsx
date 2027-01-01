@@ -201,7 +201,7 @@ export const ProductDetail = () => {
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 onError={(e) => {
                   e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/assets/editorial.jpg';
+                  e.currentTarget.src = imageFor({ ...product, image_url: null });
                 }}
               />
             </div>

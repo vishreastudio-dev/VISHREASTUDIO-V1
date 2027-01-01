@@ -3,6 +3,7 @@ import { useStore } from '../context/StoreContext';
 import { Header, Footer } from '../components/Layout';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { imageFor } from '../lib/imageFor';
 import { analyseImage } from '../lib/colourEngine';
 import { matchProducts } from '../lib/colourMatch';
 import { detectFace, loadFaceDetector } from '../lib/faceDetection';
@@ -562,7 +563,7 @@ export const SkinToneAnalysis = () => {
                           }}
                         >
                           <img
-                            src={p.image_url || '/assets/editorial.jpg'}
+                            src={imageFor(p)}
                             alt={p.name}
                             style={{ width: '100%', height: '180px', objectFit: 'cover', borderRadius: '2px' }}
                           />

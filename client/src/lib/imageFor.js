@@ -1,20 +1,43 @@
-// Helper function matching original public/app.js:imageFor exactly
-export const imageFor = (p) =>
-  p?.image_url ||
-  {
-    Tops: '/assets/tops.jpg',
-    Dresses: '/assets/dress.jpg',
-    Skirts: '/assets/tops.jpg',
-    Pants: '/assets/editorial.jpg',
-    'Crop Tops': '/assets/tops.jpg',
-    'Party Dresses': '/assets/party.jpg',
-    'Coord Sets': '/assets/editorial.jpg',
-    Sweaters: '/assets/knit.jpg',
-    'Long Coats & Shrugs': '/assets/party.jpg',
-    'Sweatshirts & Hoodies': '/assets/knit.jpg',
-    Cardigans: '/assets/knit.jpg'
-  }[p?.category] ||
-  '/assets/editorial.jpg';
+const ILLUSTRATED_PLACEHOLDERS = [
+  '/assets/placeholders/placeholder-editorial.jpg',
+  '/assets/placeholders/placeholder-dress.jpg',
+  '/assets/placeholders/placeholder-top.jpg',
+  '/assets/placeholders/placeholder-knit.jpg',
+];
+
+const CATEGORY_PLACEHOLDER = {
+  Tops: '/assets/placeholders/placeholder-top.jpg',
+  Skirts: '/assets/placeholders/placeholder-top.jpg',
+  'Crop Tops': '/assets/placeholders/placeholder-top.jpg',
+  Dresses: '/assets/placeholders/placeholder-dress.jpg',
+  'Party Dresses': '/assets/placeholders/placeholder-dress.jpg',
+  Sweaters: '/assets/placeholders/placeholder-knit.jpg',
+  'Long Coats & Shrugs': '/assets/placeholders/placeholder-knit.jpg',
+  'Sweatshirts & Hoodies': '/assets/placeholders/placeholder-knit.jpg',
+  Cardigans: '/assets/placeholders/placeholder-knit.jpg',
+  Pants: '/assets/placeholders/placeholder-editorial.jpg',
+  'Coord Sets': '/assets/placeholders/placeholder-editorial.jpg',
+};
+
+function stablePlaceholderFor(p) {
+  const key = String(p?.id || p?.slug || p?.name || '');
+  if (!key) return ILLUSTRATED_PLACEHOLDERS[0];
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+  }
+  return ILLUSTRATED_PLACEHOLDERS[hash % ILLUSTRATED_PLACEHOLDERS.length];
+}
+
+// Product image resolver: uses admin-uploaded image when present,
+// otherwise falls back to bespoke Vishrea Studio editorial illustrations.
+export const imageFor = (p) => {
+  if (p?.image_url) return p.image_url;
+  if (p?.category && CATEGORY_PLACEHOLDER[p.category]) {
+    return CATEGORY_PLACEHOLDER[p.category];
+  }
+  return stablePlaceholderFor(p);
+};
 
 /**
  * `srcset` for image hosts that resize on request (Unsplash: `w=` with `auto=format` serves

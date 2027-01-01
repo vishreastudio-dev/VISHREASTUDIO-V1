@@ -644,6 +644,15 @@ body {
 }
 
 .product-card-heart {
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+  padding: 0 !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   transition: transform 0.22s var(--vs-ease), background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -677,15 +686,102 @@ body {
   color: var(--vs-ink);
 }
 
+/* Shaped Boutique Hangtag & Ribbon Product Badges */
 .product-badge {
-  background: rgba(253, 250, 247, 0.94);
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 15px 5px 10px;
+  background: rgba(253, 250, 247, 0.96);
   backdrop-filter: blur(6px);
-  border: 1px solid var(--vs-line);
+  border: none;
   color: var(--vs-charcoal);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.12em;
-  border-radius: 2px;
+  text-transform: uppercase;
+  border-radius: 0;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(26, 23, 25, 0.12);
+  /* Classic swallowtail ribbon tag (default: NEW) */
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 50%, 100% 100%, 0 100%);
+  filter: drop-shadow(0 2px 5px rgba(26, 23, 25, 0.12));
+}
+
+.product-badge svg {
+  color: var(--vs-gold);
+}
+
+/* 1 OF 1 — Notched Atelier Hangtag with brass eyelet hole */
+.product-badge.one-of-one-badge {
+  padding: 5px 11px 5px 18px;
+  background: #faf6ef;
+  color: #1a1719;
+  clip-path: polygon(7px 0, 100% 0, 100% 100%, 7px 100%, 0 50%);
+}
+
+.product-badge.one-of-one-badge::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b89560;
+}
+
+/* OFFER / % OFF — Wine Angled Price Tag with gold eyelet hole */
+.product-badge.is-offer {
+  padding: 5px 11px 5px 19px;
+  background: #752238;
+  color: #fffdf9;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%);
+}
+
+.product-badge.is-offer svg {
+  color: #e6cf9e;
+}
+
+.product-badge.is-offer::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e6cf9e;
+}
+
+/* GONE TO A NEW HOME / SOLD — Matte Charcoal Hangtag with gold eyelet hole */
+.product-badge.is-sold-out {
+  padding: 5px 11px 5px 18px;
+  background: #1a1719;
+  color: #fdfaf7;
+  clip-path: polygon(7px 0, 100% 0, 100% 100%, 7px 100%, 0 50%);
+}
+
+.product-badge.is-sold-out svg {
+  color: #d4b886;
+}
+
+.product-badge.is-sold-out::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d4b886;
 }
 
 /* ==========================================================================
@@ -823,6 +919,36 @@ body {
 }
 
 /* ==========================================================================
+   Header Brand Logo
+   ========================================================================== */
+.vs-wordmark-logo {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  flex-shrink: 0;
+}
+
+.vs-header-logo {
+  height: 56px;
+  width: auto;
+  max-width: 210px;
+  object-fit: contain;
+  display: block;
+  mix-blend-mode: multiply;
+  filter: contrast(1.06) brightness(1.04);
+  transform: scale(1.08);
+  transform-origin: left center;
+}
+
+@media (max-width: 768px) {
+  .vs-header-logo {
+    height: 44px;
+    max-width: 162px;
+    transform: scale(1.06);
+  }
+}
+
+/* ==========================================================================
    Login (Split Editorial Auth)
    ========================================================================== */
 .vs-auth-page {
@@ -840,110 +966,205 @@ body {
 }
 
 .vs-auth-shell {
-  width: min(940px, 100%);
+  width: min(920px, 100%);
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  background: #fff;
-  border: 1px solid var(--vs-line);
-  border-radius: var(--vs-radius-lg);
+  grid-template-columns: minmax(0, 0.98fr) minmax(0, 1.02fr);
+  background: #ffffff;
+  border: 1px solid #e6ddd0;
+  border-radius: 2px;
   overflow: hidden;
-  box-shadow: var(--vs-shadow-md);
+  box-shadow: 0 24px 60px rgba(26, 23, 25, 0.06);
 }
 
 .vs-auth-aside {
-  background: linear-gradient(155deg, #1a1719 0%, #2a2226 100%);
-  color: #fdfaf7;
-  padding: clamp(32px, 5vw, 52px);
+  background: #f7f3ec;
+  color: var(--vs-charcoal);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 32px;
+  border-right: 1px solid #ebe3d6;
   position: relative;
+  overflow: hidden;
 }
 
-.vs-auth-aside::after {
-  content: "";
-  position: absolute;
-  inset: 16px;
-  border: 1px solid rgba(184, 149, 96, 0.25);
-  border-radius: calc(var(--vs-radius-lg) - 8px);
-  pointer-events: none;
+.vs-auth-aside-img {
+  width: 100%;
+  flex: 1;
+  min-height: 260px;
+  max-height: 320px;
+  object-fit: cover;
+  object-position: center 45%;
+  display: block;
+  padding: 0;
+}
+
+.vs-auth-aside-caption {
+  padding: 20px 36px 36px;
+  border-top: 1px solid #ebe3d6;
+  background: rgba(255, 253, 249, 0.65);
 }
 
 .vs-auth-aside .eyebrow {
   color: var(--vs-gold);
-  margin: 0 0 12px;
+  margin: 0 0 8px;
+  font-size: 10px;
+  letter-spacing: 0.16em;
 }
 
 .vs-auth-aside h2 {
   font-family: var(--vs-font-serif);
   font-weight: 400;
-  font-size: clamp(32px, 3.8vw, 44px);
-  line-height: 1.08;
-  margin: 0 0 14px;
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1.12;
+  margin: 0 0 10px;
+  color: var(--vs-charcoal);
 }
 
 .vs-auth-aside p {
-  font-size: 14px;
-  line-height: 1.75;
-  color: rgba(253, 250, 247, 0.78);
-  margin: 0;
-}
-
-.vs-auth-perks {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 12px;
   font-size: 13px;
-  color: rgba(253, 250, 247, 0.88);
-  border-top: 1px solid rgba(253, 250, 247, 0.14);
-  padding-top: 20px;
+  line-height: 1.65;
+  color: var(--vs-muted);
+  margin: 0;
 }
 
-.vs-auth-perks li {
+.vs-auth-icon-list {
+  list-style: none;
+  padding: 14px 0 0;
+  margin: 14px 0 0;
+  border-top: 1px solid #ebe3d6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.vs-auth-icon-list li {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.vs-auth-perks li::before {
-  content: "✦";
-  color: var(--vs-gold);
-  font-size: 11px;
+  gap: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--vs-charcoal);
 }
 
 .vs-auth-form-panel {
-  padding: clamp(28px, 5vw, 48px);
+  padding: clamp(32px, 5vw, 56px);
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: #ffffff;
 }
 
 .vs-auth-form-panel h1 {
   font-family: var(--vs-font-serif);
-  font-size: clamp(32px, 4vw, 40px);
+  font-size: clamp(32px, 3.8vw, 42px);
   font-weight: 400;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   color: var(--vs-charcoal);
+  letter-spacing: -0.01em;
+}
+
+.vs-auth-form {
+  display: grid;
+  gap: 20px;
+}
+
+.vs-auth-field {
+  display: grid;
+  gap: 8px;
+}
+
+.vs-auth-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vs-muted);
 }
 
 .vs-auth-input {
   width: 100%;
-  padding: 14px 16px;
-  border: 1px solid var(--vs-line-strong);
-  border-radius: var(--vs-radius-sm);
-  background: var(--vs-ivory);
-  font-size: 16px;
+  padding: 13px 14px;
+  border: 1px solid #d9cfc0;
+  border-radius: 2px;
+  background: #fcfaf7;
+  font-size: 15px;
   color: var(--vs-ink);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.vs-auth-input:focus {
+.vs-auth-input:focus,
+.vs-auth-input:focus-visible {
   border-color: var(--vs-charcoal);
-  background: #fff;
+  background: #ffffff;
+  outline: none !important;
+  box-shadow: 0 0 0 1px var(--vs-charcoal) !important;
+}
+
+/* Override browser autofill blue tint cleanly */
+.vs-auth-input:-webkit-autofill,
+.vs-auth-input:-webkit-autofill:hover,
+.vs-auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--vs-ink);
+  -webkit-box-shadow: 0 0 0 1000px #fcfaf7 inset !important;
+  box-shadow: 0 0 0 1000px #fcfaf7 inset !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.vs-auth-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 1px var(--vs-charcoal) !important;
+  box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 1px var(--vs-charcoal) !important;
+}
+
+.vs-auth-submit {
+  width: 100%;
+  border-radius: 2px;
+  padding: 14px 20px;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+
+.vs-otp-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.vs-otp-box {
+  width: 100%;
+  aspect-ratio: 1 / 1.15;
+  padding: 0;
+  border: 1px solid #d9cfc0;
+  border-radius: 2px;
+  background: #fcfaf7;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--vs-charcoal);
+  font-variant-numeric: tabular-nums;
   outline: none;
+  box-shadow: none;
+  caret-color: var(--vs-gold);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.vs-otp-box:focus,
+.vs-otp-box:focus-visible {
+  border-color: var(--vs-charcoal);
+  background: #ffffff;
+  outline: none !important;
+  box-shadow: 0 0 0 1px var(--vs-charcoal) !important;
+}
+
+@media (max-width: 480px) {
+  .vs-otp-grid {
+    gap: 5px;
+  }
+
+  .vs-otp-box {
+    font-size: 16px;
+  }
 }
 
 .vs-auth-input-code {
@@ -3742,12 +3963,18 @@ body {
 
 @media (max-width: 560px) {
   .vs-auth-aside {
-    padding: 24px 22px;
-    gap: 20px;
+    border-right: none;
+    border-bottom: 1px solid #ebe3d6;
   }
 
-  .vs-auth-aside::after {
-    inset: 10px;
+  .vs-auth-aside-img {
+    min-height: 160px;
+    max-height: 200px;
+    padding: 14px 16px 0;
+  }
+
+  .vs-auth-aside-caption {
+    padding: 14px 22px 20px;
   }
 
   .vs-order-card {

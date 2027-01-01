@@ -4,11 +4,10 @@ import { api } from '../lib/api';
 import { CloseIcon } from './NavIcons';
 
 const QUICK_STARTERS = [
-  'Styling for an evening dinner',
-  'Help me find pieces for my colour palette',
-  'Sizing and fit advice',
-  'Tell me about Walkin Wardrobe',
-  'New pieces in the studio this week',
+  { label: 'Evening dinner look', prompt: 'Styling for an evening dinner' },
+  { label: 'Find my colour palette', prompt: 'Help me find pieces for my colour palette' },
+  { label: 'Sizing & fit advice', prompt: 'Sizing and fit advice' },
+  { label: 'Walkin Wardrobe', prompt: 'Tell me about Walkin Wardrobe' },
 ];
 
 export function StyleAssistant() {
@@ -193,9 +192,9 @@ export function StyleAssistant() {
             width: isMinimized ? 'min(290px, calc(100vw - 20px))' : 'min(450px, calc(100vw - 20px))',
             height: isMinimized ? 58 : 'clamp(460px, 82dvh, 670px)',
             maxHeight: 'calc(100dvh - 24px)',
-            background: '#FAF8F5',
-            borderRadius: 20,
-            boxShadow: '0 24px 60px rgba(18, 14, 16, 0.32), 0 0 0 1px rgba(184, 149, 96, 0.38)',
+            background: '#FCFAF6',
+            borderRadius: 6,
+            boxShadow: '0 22px 56px rgba(18, 17, 18, 0.22), 0 0 0 1px rgba(18, 17, 18, 0.12)',
             zIndex: 1000,
             display: 'flex',
             flexDirection: 'column',
@@ -207,15 +206,13 @@ export function StyleAssistant() {
           {/* Header with Frosted Glass Blur & Espresso Gradient */}
           <div
             style={{
-              background: 'linear-gradient(135deg, rgba(26, 23, 25, 0.97) 0%, rgba(18, 16, 18, 0.99) 100%)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
+              background: '#1a1719',
               color: '#fdfbf7',
-              padding: '13px 18px',
+              padding: '14px 18px',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              borderBottom: '1px solid rgba(184, 149, 96, 0.35)',
+              borderBottom: '1px solid rgba(184, 149, 96, 0.32)',
               cursor: isMinimized ? 'pointer' : 'default',
             }}
             onClick={isMinimized ? () => setIsMinimized(false) : undefined}
@@ -224,13 +221,14 @@ export function StyleAssistant() {
               {/* Concierge Avatar */}
               <div
                 style={{
-                  width: 40,
-                  height: 40,
+                  width: 38,
+                  height: 38,
+                  aspectRatio: '1 / 1',
                   borderRadius: '50%',
                   overflow: 'hidden',
                   flexShrink: 0,
-                  border: '1.5px solid rgba(184, 149, 96, 0.85)',
-                  background: '#121012',
+                  border: '1px solid rgba(184, 149, 96, 0.6)',
+                  background: '#fcfaf6',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -238,23 +236,24 @@ export function StyleAssistant() {
                 }}
               >
                 <img
-                  src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
+                  src="/assets/concierge-brand.png" loading="lazy" decoding="async"
                   alt="Vishrea Concierge"
-                  style={{ width: '92%', height: '92%', objectFit: 'contain' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
                   <strong
                     style={{
-                      fontFamily: '"Playfair Display", Georgia, "Times New Roman", serif',
-                      fontSize: 15,
+                      fontFamily: '"Cormorant Garamond", Georgia, "Times New Roman", serif',
+                      fontSize: 19,
                       fontWeight: 500,
-                      letterSpacing: '0.04em',
-                      color: '#ffffff',
+                      letterSpacing: '0.02em',
+                      color: '#fcfaf6',
+                      lineHeight: 1.1,
                     }}
                   >
-                    Vishrea Style Concierge
+                    Atelier Concierge
                   </strong>
                   <span
                     style={{
@@ -280,7 +279,7 @@ export function StyleAssistant() {
                       marginTop: 2,
                     }}
                   >
-                    Personal Fashion & Wardrobe Advisor
+                    Personal Styling · Bengaluru
                   </small>
                 )}
               </div>
@@ -403,19 +402,19 @@ export function StyleAssistant() {
                           borderRadius: '50%',
                           overflow: 'hidden',
                           border: '1.5px solid rgba(184, 149, 96, 0.75)',
-                          background: '#121012',
+                          background: '#FAF8F5',
                           flexShrink: 0,
                           marginTop: 2,
-                          boxShadow: '0 2px 6px rgba(26,23,25,0.25)',
+                          boxShadow: '0 2px 6px rgba(26,23,25,0.18)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
                       >
                         <img
-                          src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
+                          src="/assets/concierge-brand.png" loading="lazy" decoding="async"
                           alt="Vishrea Concierge"
-                          style={{ width: '92%', height: '92%', objectFit: 'contain' }}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', aspectRatio: '1 / 1' }}
                         />
                       </div>
                     )}
@@ -631,18 +630,18 @@ export function StyleAssistant() {
                         borderRadius: '50%',
                         overflow: 'hidden',
                         border: '1.5px solid rgba(184, 149, 96, 0.75)',
-                        background: '#121012',
+                        background: '#FAF8F5',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0,
-                        boxShadow: '0 2px 6px rgba(26,23,25,0.25)',
+                        boxShadow: '0 2px 6px rgba(26,23,25,0.18)',
                       }}
                     >
                       <img
-                        src="/assets/chatbot-icon.png" loading="lazy" decoding="async"
+                        src="/assets/concierge-brand.png" loading="lazy" decoding="async"
                         alt="Vishrea Concierge"
-                        style={{ width: '92%', height: '92%', objectFit: 'contain' }}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover', aspectRatio: '1 / 1' }}
                       />
                     </div>
                     <div
@@ -667,70 +666,98 @@ export function StyleAssistant() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Starter Quick Actions — Interactive Boutique Tags */}
+              {/* Starter Quick Actions — Clean 2×2 Editorial Menu */}
               {messages.length <= 2 && (
                 <div
                   className="concierge-pills-row"
                   style={{
-                    padding: '11px 16px',
-                    background: '#f8f4ec',
-                    borderTop: '1px solid #ebdcd0',
-                    display: 'flex',
-                    gap: 8,
-                    overflowX: 'auto',
-                    scrollbarWidth: 'none',
-                    msOverflowStyle: 'none',
+                    padding: '10px 16px 12px',
+                    background: '#faf7f2',
+                    borderTop: '1px solid #ebe3d6',
                   }}
                 >
-                  {QUICK_STARTERS.map((qs, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => handleSendMessage(qs)}
-                      style={{
-                        whiteSpace: 'nowrap',
-                        fontSize: 11.5,
-                        fontWeight: 450,
-                        letterSpacing: '0.02em',
-                        padding: '7px 15px',
-                        background: '#ffffff',
-                        border: '1px solid #e0d7c7',
-                        borderRadius: 9999,
-                        color: '#38312e',
-                        cursor: 'pointer',
-                        boxShadow: '0 2px 5px rgba(60, 40, 30, 0.03)',
-                        transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                        fontFamily: 'inherit',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = '#b89560';
-                        e.currentTarget.style.background = '#fdfbf8';
-                        e.currentTarget.style.color = '#1a1719';
-                        e.currentTarget.style.transform = 'translateY(-1.5px)';
-                        e.currentTarget.style.boxShadow = '0 4px 10px rgba(184, 149, 96, 0.18)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = '#e0d7c7';
-                        e.currentTarget.style.background = '#ffffff';
-                        e.currentTarget.style.color = '#38312e';
-                        e.currentTarget.style.transform = 'translateY(0)';
-                        e.currentTarget.style.boxShadow = '0 2px 5px rgba(60, 40, 30, 0.03)';
-                      }}
-                    >
-                      {qs}
-                    </button>
-                  ))}
+                  <div
+                    style={{
+                      fontSize: 9.5,
+                      fontWeight: 500,
+                      letterSpacing: '0.16em',
+                      textTransform: 'uppercase',
+                      color: '#9c8b78',
+                      marginBottom: 8,
+                    }}
+                  >
+                    Suggested inquiries
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1fr',
+                      gap: '0 16px',
+                    }}
+                  >
+                    {QUICK_STARTERS.map((qs, i) => (
+                      <button
+                        key={qs.label}
+                        type="button"
+                        onClick={() => handleSendMessage(qs.prompt)}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          fontSize: 11.5,
+                          fontWeight: 450,
+                          letterSpacing: '0.01em',
+                          padding: '8px 2px',
+                          background: 'transparent',
+                          border: 'none',
+                          borderBottom: i < 2 ? '1px solid #e6ddd0' : 'none',
+                          borderRadius: 0,
+                          color: '#342d2a',
+                          cursor: 'pointer',
+                          transition: 'color 0.2s ease',
+                          fontFamily: 'inherit',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 6,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.color = '#9a7848';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.color = '#342d2a';
+                        }}
+                      >
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {qs.label}
+                        </span>
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 12 12"
+                          fill="none"
+                          aria-hidden="true"
+                          style={{ flexShrink: 0, opacity: 0.55 }}
+                        >
+                          <path
+                            d="M2.5 6h7M6.5 3l3 3-3 3"
+                            stroke="currentColor"
+                            strokeWidth="1.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {/* Input Bar — Refined Capsule Bar with Circular Send Action */}
+              {/* Input Bar — Refined Minimal Capsule */}
               <div
                 style={{
-                  padding: '12px 16px 14px',
+                  padding: '11px 16px 13px',
                   background: '#ffffff',
-                  borderTop: '1px solid #ece4d8',
+                  borderTop: '1px solid #ebe3d6',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
@@ -743,12 +770,12 @@ export function StyleAssistant() {
                     alignItems: 'center',
                     background: '#faf8f5',
                     borderRadius: 9999,
-                    border: isInputFocused ? '1.5px solid #b89560' : '1.5px solid #dfd6c7',
+                    border: isInputFocused ? '1px solid #b89560' : '1px solid #dfd6c7',
                     boxShadow: isInputFocused
-                      ? '0 0 0 3px rgba(184, 149, 96, 0.14)'
-                      : '0 1px 4px rgba(0, 0, 0, 0.02)',
-                    padding: '3px 6px 3px 18px',
-                    transition: 'all 0.2s ease',
+                      ? '0 0 0 2px rgba(184, 149, 96, 0.12)'
+                      : 'none',
+                    padding: '2px 14px',
+                    transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                   }}
                 >
                   <input
@@ -767,7 +794,7 @@ export function StyleAssistant() {
                       border: 'none',
                       outline: 'none',
                       background: 'transparent',
-                      fontSize: 13,
+                      fontSize: 12.5,
                       color: '#1a1719',
                       fontFamily: 'inherit',
                       padding: '8px 0',
@@ -781,44 +808,36 @@ export function StyleAssistant() {
                   onClick={() => handleSendMessage()}
                   disabled={isLoading || !inputValue.trim()}
                   style={{
-                    width: 40,
-                    height: 40,
+                    width: 36,
+                    height: 36,
+                    aspectRatio: '1 / 1',
                     borderRadius: '50%',
                     background:
                       inputValue.trim() && !isLoading
-                        ? 'linear-gradient(135deg, #242022 0%, #141214 100%)'
-                        : '#eae3d8',
-                    color: inputValue.trim() && !isLoading ? '#ffffff' : '#b2a597',
+                        ? '#1a1719'
+                        : '#efeae2',
+                    color: inputValue.trim() && !isLoading ? '#ffffff' : '#a89a8c',
                     border:
                       inputValue.trim() && !isLoading
-                        ? '1px solid rgba(184, 149, 96, 0.6)'
-                        : '1px solid #dcd3c5',
+                        ? '1px solid #1a1719'
+                        : '1px solid #e0d7ca',
                     display: 'grid',
                     placeItems: 'center',
                     cursor: inputValue.trim() && !isLoading ? 'pointer' : 'default',
-                    fontSize: 15,
-                    fontWeight: 600,
                     flexShrink: 0,
-                    boxShadow:
-                      inputValue.trim() && !isLoading
-                        ? '0 4px 12px rgba(26,23,25,0.22)'
-                        : 'none',
-                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (inputValue.trim() && !isLoading) {
-                      e.currentTarget.style.transform = 'scale(1.06) translateY(-1px)';
-                      e.currentTarget.style.boxShadow = '0 6px 16px rgba(184, 149, 96, 0.35)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'scale(1) translateY(0)';
-                    if (inputValue.trim() && !isLoading) {
-                      e.currentTarget.style.boxShadow = '0 4px 12px rgba(26,23,25,0.22)';
-                    }
+                    padding: 0,
+                    transition: 'background 0.2s ease, color 0.2s ease, border-color 0.2s ease',
                   }}
                 >
-                  ↑
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M8 12.5V3.5M4.25 7.25L8 3.5l3.75 3.75"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
                 </button>
               </div>
             </>

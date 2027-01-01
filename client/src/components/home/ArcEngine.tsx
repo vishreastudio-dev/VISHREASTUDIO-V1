@@ -262,7 +262,7 @@ export function ArcEngine<T>({
               }
             }}
             aria-hidden={!isActive}
-            inert={!isActive ? '' : undefined}
+            inert={!isActive || undefined}
           >
             {renderItem(item, k, { d, absD, isActive, isSide })}
           </motion.div>

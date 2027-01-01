@@ -16,6 +16,64 @@ const isDesignatedDevAccount = (em) => {
   return norm === DEV_ADMIN_EMAIL || norm === DEV_CUST_EMAIL;
 };
 
+const AUTH_ICON_PROPS = {
+  width: 15,
+  height: 15,
+  viewBox: '0 0 20 20',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.3,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': 'true',
+  style: { flexShrink: 0, color: 'var(--vs-gold)' },
+};
+
+const AuthBenefitIcon = ({ kind }) => {
+  if (kind === 'bag') {
+    return (
+      <svg {...AUTH_ICON_PROPS}>
+        <path d="M4.5 7h11l-.8 9.5H5.3L4.5 7Z" />
+        <path d="M7.5 7V5.5a2.5 2.5 0 0 1 5 0V7" />
+      </svg>
+    );
+  }
+  if (kind === 'hanger') {
+    return (
+      <svg {...AUTH_ICON_PROPS}>
+        <path d="M10 5.5a1.5 1.5 0 1 1 1.5 1.5c-.8.4-1.5.9-1.5 1.8" />
+        <path d="M10 8.8 3 13.8a1 1 0 0 0 .6 1.7h12.8a1 1 0 0 0 .6-1.7L10 8.8Z" />
+      </svg>
+    );
+  }
+  if (kind === 'palette') {
+    return (
+      <svg {...AUTH_ICON_PROPS}>
+        <circle cx="10" cy="10" r="6.8" />
+        <circle cx="7.6" cy="8.4" r="0.9" fill="currentColor" stroke="none" />
+        <circle cx="10.8" cy="7.2" r="0.9" fill="currentColor" stroke="none" />
+        <circle cx="12.9" cy="9.9" r="0.9" fill="currentColor" stroke="none" />
+        <circle cx="9.6" cy="12.8" r="1.2" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...AUTH_ICON_PROPS}>
+      <path d="M10 2.8 15.8 5v4.6c0 3.7-2.5 6.4-5.8 7.6-3.3-1.2-5.8-3.9-5.8-7.6V5L10 2.8Z" />
+      <path d="m7.6 10.1 1.7 1.7 3.3-3.4" />
+    </svg>
+  );
+};
+
+const OTP_LENGTH = 8;
+
+const AUTH_BENEFITS = [
+  { kind: 'bag', label: 'Orders & exchanges' },
+  { kind: 'hanger', label: 'Walkin Wardrobe & credits' },
+  { kind: 'palette', label: 'Saved looks & colour profile' },
+  { kind: 'shield', label: 'Passwordless email OTP' },
+];
+
 export const Login = () => {
   usePageSeo({ noIndex: true });
   const { user, startLogin, verifyCode } = useStore();
@@ -93,73 +151,133 @@ export const Login = () => {
       <Header />
       <main id="main-content" className="vs-auth-main">
         <div className="vs-auth-shell vs-enter">
-          <aside className="vs-auth-aside" aria-label="Vishrea Studio member benefits">
-            <div>
-              <p className="eyebrow">Private Wardrobe Access</p>
+          <aside className="vs-auth-aside" aria-label="Vishrea Studio atelier">
+            <img
+              src="/assets/placeholders/placeholder-editorial.jpg"
+              alt="Vishrea Studio draped silk garment illustration"
+              className="vs-auth-aside-img"
+              loading="eager"
+              decoding="async"
+            />
+            <div className="vs-auth-aside-caption">
+              <p className="eyebrow">Private Atelier Access</p>
               <h2>Curated Luxury, Uniquely Yours.</h2>
-              <p>
-                Sign in seamlessly with a one-time email code to manage your orders, Walkin Wardrobe credits, saved pieces, and personal styling profiles.
-              </p>
+              <ul className="vs-auth-icon-list" aria-label="Included with your account">
+                {AUTH_BENEFITS.map((item) => (
+                  <li key={item.kind}>
+                    <AuthBenefitIcon kind={item.kind} />
+                    <span>{item.label}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="vs-auth-perks">
-              <li>Track orders, invoices, and size exchanges</li>
-              <li>Manage Walkin Wardrobe credits and rewards</li>
-              <li>Sync saved pieces and wearer profiles</li>
-              <li>Passwordless sign-in via email OTP</li>
-            </ul>
           </aside>
 
           <section className="vs-auth-form-panel" aria-labelledby="login-heading">
-            <div style={{ marginBottom: 24 }}>
+            <div style={{ marginBottom: 28 }}>
               <p className="eyebrow" style={{ color: 'var(--vs-gold)', marginBottom: 8 }}>Vishrea Studio</p>
               <h1 id="login-heading">{step === 'email' ? 'Welcome back.' : 'Enter your code.'}</h1>
-              <p style={{ color: 'var(--vs-muted)', fontSize: 13, lineHeight: 1.6, margin: 0 }}>
+              <p style={{ color: 'var(--vs-muted)', fontSize: 13.5, lineHeight: 1.65, margin: 0 }}>
                 {step === 'email'
-                  ? 'Sign in or create your account with a one-time verification code sent to your email.'
+                  ? 'Sign in or create your account with a one-time code sent to your email.'
                   : 'Check your inbox and enter the code below to access your wardrobe.'}
               </p>
             </div>
 
             {step === 'email' ? (
-              <form onSubmit={requestCode} style={{ display: 'grid', gap: 14 }} noValidate>
-                <label htmlFor="login-email" style={{ fontSize: 12, fontWeight: 500, color: 'var(--vs-charcoal)' }}>
-                  Email address
-                </label>
-                <input
-                  id="login-email"
-                  name="email"
-                  type="email"
-                  maxLength={254}
-                  aria-describedby="login-msg"
-                  autoComplete="email"
-                  required
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="vs-auth-input"
-                />
-                <button type="submit" disabled={busy || !email.trim()} className="button button-dark" style={{ width: '100%' }}>
+              <form onSubmit={requestCode} className="vs-auth-form" noValidate>
+                <div className="vs-auth-field">
+                  <label htmlFor="login-email" className="vs-auth-label">
+                    Email address
+                  </label>
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    maxLength={254}
+                    aria-describedby="login-msg"
+                    autoComplete="email"
+                    required
+                    placeholder="name@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="vs-auth-input"
+                  />
+                </div>
+                <button type="submit" disabled={busy || !email.trim()} className="button button-dark vs-auth-submit">
                   {busy ? 'Sending code…' : 'Continue'}
                 </button>
               </form>
             ) : (
-              <form onSubmit={submitCode} style={{ display: 'grid', gap: 14 }}>
-                <label htmlFor="login-code" style={{ fontSize: 12, color: 'var(--vs-muted)' }}>
-                  Code sent to <strong style={{ color: 'var(--vs-charcoal)' }}>{email}</strong>
-                </label>
-                <input
-                  id="login-code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="\d{6,8}"
-                  maxLength={8}
-                  required
-                  placeholder="••••••"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
-                  className="vs-auth-input vs-auth-input-code"
-                />
-                <button type="submit" disabled={busy || code.length < 6} className="button button-dark" style={{ width: '100%' }}>
+              <form onSubmit={submitCode} className="vs-auth-form">
+                <div className="vs-auth-field">
+                  <label htmlFor="login-code-0" className="vs-auth-label">
+                    8-digit code sent to <strong style={{ color: 'var(--vs-charcoal)', textTransform: 'none', letterSpacing: 0 }}>{email}</strong>
+                  </label>
+                  <div className="vs-otp-grid" role="group" aria-label="8-digit verification code">
+                    {Array.from({ length: OTP_LENGTH }).map((_, idx) => (
+                      <input
+                        key={idx}
+                        id={idx === 0 ? 'login-code-0' : `login-code-${idx}`}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete={idx === 0 ? 'one-time-code' : 'off'}
+                        maxLength={OTP_LENGTH}
+                        aria-label={`Digit ${idx + 1} of ${OTP_LENGTH}`}
+                        value={code[idx] || ''}
+                        className="vs-otp-box"
+                        onFocus={(e) => e.target.select()}
+                        onChange={(e) => {
+                          const digits = e.target.value.replace(/\D/g, '');
+                          if (!digits) {
+                            const chars = code.padEnd(OTP_LENGTH, ' ').split('');
+                            chars[idx] = ' ';
+                            setCode(chars.join('').trimEnd().replace(/ /g, ''));
+                            return;
+                          }
+                          if (digits.length > 1) {
+                            const nextVal = digits.slice(0, OTP_LENGTH);
+                            setCode(nextVal);
+                            const focusIdx = Math.min(nextVal.length, OTP_LENGTH - 1);
+                            document.getElementById(`login-code-${focusIdx}`)?.focus();
+                            return;
+                          }
+                          const chars = Array.from({ length: OTP_LENGTH }, (_, i) => code[i] || '');
+                          chars[idx] = digits;
+                          const nextVal = chars.join('').slice(0, OTP_LENGTH);
+                          setCode(nextVal);
+                          if (idx < OTP_LENGTH - 1) {
+                            document.getElementById(`login-code-${idx + 1}`)?.focus();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Backspace' && !code[idx] && idx > 0) {
+                            e.preventDefault();
+                            const chars = Array.from({ length: OTP_LENGTH }, (_, i) => code[i] || '');
+                            chars[idx - 1] = '';
+                            setCode(chars.join(''));
+                            document.getElementById(`login-code-${idx - 1}`)?.focus();
+                          } else if (e.key === 'ArrowLeft' && idx > 0) {
+                            e.preventDefault();
+                            document.getElementById(`login-code-${idx - 1}`)?.focus();
+                          } else if (e.key === 'ArrowRight' && idx < OTP_LENGTH - 1) {
+                            e.preventDefault();
+                            document.getElementById(`login-code-${idx + 1}`)?.focus();
+                          }
+                        }}
+                        onPaste={(e) => {
+                          const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
+                          if (!pasted) return;
+                          e.preventDefault();
+                          setCode(pasted);
+                          const focusIdx = Math.min(pasted.length, OTP_LENGTH - 1);
+                          document.getElementById(`login-code-${focusIdx}`)?.focus();
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <button type="submit" disabled={busy || code.length < 6} className="button button-dark vs-auth-submit">
                   {busy ? 'Verifying…' : 'Sign in'}
                 </button>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, paddingTop: 4 }}>

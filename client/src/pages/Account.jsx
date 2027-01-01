@@ -168,10 +168,10 @@ function Referrals() {
   if (error) return <ErrorState error={error} />;
   if (!data) return null;
 
-  // Real-time dynamic referral link resolving to current origin or production SITE.url
-  const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  const liveOrigin = isLocal ? window.location.origin : (typeof window !== 'undefined' ? window.location.origin : (SITE?.url || 'https://vishreastudio.com'));
-  const link = data.code ? `${liveOrigin}/?ref=${encodeURIComponent(data.code)}` : (data.link || '');
+  // Always build shareable referral links against the live public site URL
+  // so links work for friends even if opened from localhost or a preview domain.
+  const canonicalOrigin = (SITE?.url || 'https://vishreastudio.com').replace(/\/$/, '');
+  const link = data.code ? `${canonicalOrigin}/?ref=${encodeURIComponent(data.code)}` : (data.link || '');
 
   const copy = async () => {
     try {
@@ -232,14 +232,58 @@ function DeleteAccount({ onDeleted }) {
       {!open ? (
         <button type="button" className="text-link" onClick={() => setOpen(true)}>Delete my account and data…</button>
       ) : (
-        <>
-          <p className="fine">This cancels your membership and UPI Autopay immediately (unused credits lapse), erases your profile, wearers, addresses, colour profile, saved looks and bag, and signs you out on every device. Orders and GST invoices are kept as the law requires.</p>
-          <label>Type DELETE to confirm<input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" /></label>
-          <div style={{ display: 'flex', gap: 12 }}>
-            <button type="button" className="button button-outline" disabled={typed !== 'DELETE' || del.pending} onClick={() => del.run().catch((err) => setMsg({ tone: 'error', text: err.message }))}>Delete everything</button>
-            <button type="button" className="text-link" onClick={() => { setOpen(false); setTyped(''); }}>Keep my account</button>
+        <div style={{ display: 'grid', gap: 16, maxWidth: 560, marginTop: 8 }}>
+          <p className="fine" style={{ margin: 0, lineHeight: 1.65 }}>
+            This cancels your membership and UPI Autopay immediately (unused credits lapse), erases your profile, wearers, addresses, colour profile, saved looks and bag, and signs you out on every device. Orders and GST invoices are kept as the law requires.
+          </p>
+          <div style={{ display: 'grid', gap: 8, maxWidth: 300 }}>
+            <label
+              htmlFor="delete-confirm-input"
+              style={{ fontSize: 11, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--vs-muted)' }}
+            >
+              Type DELETE to confirm
+            </label>
+            <input
+              id="delete-confirm-input"
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="DELETE"
+              autoComplete="off"
+              className="vs-auth-input"
+              style={{ padding: '11px 14px', fontSize: 14, letterSpacing: '0.06em' }}
+            />
           </div>
-        </>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginTop: 4 }}>
+            <button
+              type="button"
+              className="button button-outline"
+              disabled={typed !== 'DELETE' || del.pending}
+              style={{ borderRadius: 2 }}
+              onClick={() => del.run().catch((err) => setMsg({ tone: 'error', text: err.message }))}
+            >
+              Delete everything
+            </button>
+            <button
+              type="button"
+              onClick={() => { setOpen(false); setTyped(''); }}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: '8px 4px',
+                fontSize: 11,
+                fontWeight: 500,
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                color: 'var(--vs-charcoal)',
+                textDecoration: 'underline',
+                textUnderlineOffset: 4,
+                cursor: 'pointer',
+              }}
+            >
+              Keep my account
+            </button>
+          </div>
+        </div>
       )}
       <InlineMessage tone={msg.tone}>{msg.text}</InlineMessage>
     </div>

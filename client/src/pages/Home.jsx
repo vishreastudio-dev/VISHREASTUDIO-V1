@@ -81,7 +81,19 @@ function HomeHero() {
   const [hint] = useState(takeHeroHint);
   const req = useApi('/api/homepage-carousel', { enabled: hint !== 'none', maxAge: 60_000 });
   if (hint === 'none') return <StaticHero />;
-  if (req.loading && !req.data) return <StaticHero />;
+  if (req.loading && !req.data) {
+    return (
+      <section
+        className="hero-carousel-placeholder"
+        aria-hidden="true"
+        style={{
+          width: '100%',
+          minHeight: 'clamp(420px, 68vh, 720px)',
+          background: 'var(--cream, #f8f3ec)',
+        }}
+      />
+    );
+  }
   const slides = req.data?.slides || [];
   if (req.error || !slides.length) return <StaticHero />;
   const first = slides[0];

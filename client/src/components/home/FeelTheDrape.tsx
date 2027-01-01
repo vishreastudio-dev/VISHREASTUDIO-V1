@@ -177,7 +177,7 @@ export const FeelTheDrape: React.FC<FeelTheDrapeProps> = ({
                 type="button"
                 className="vs-story-sound-btn"
                 onClick={toggleSound}
-                aria-label={isMuted ? 'Watch studio with sound on' : 'Mute studio video'}
+                aria-label={isMuted ? 'Watch with sound — studio video' : 'Sound on — mute studio video'}
               >
                 <span className="vs-story-play-ring" aria-hidden="true">
                   {isMuted ? <VolumeXIcon /> : <Volume2Icon />}

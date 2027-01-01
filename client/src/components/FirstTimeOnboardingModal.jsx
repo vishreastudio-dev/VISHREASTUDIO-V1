@@ -13,25 +13,37 @@ const FEATURES = [
     actionText: 'Explore Colour Engine',
     actionLink: '/skin-tone',
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 2a10 10 0 0 1 0 20Z" fill="currentColor" fillOpacity="0.2" />
-        <path d="M12 6a6 6 0 0 1 0 12Z" />
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <circle cx="40" cy="40" r="34" fill="#FAF6EF" stroke="#E4D9C7" strokeWidth="1" />
+        {/* Swatch fan */}
+        <rect x="20" y="28" width="12" height="30" rx="6" transform="rotate(-24 26 43)" fill="#633D2E" fillOpacity="0.88" />
+        <rect x="28" y="25" width="12" height="30" rx="6" transform="rotate(-8 34 40)" fill="#946343" fillOpacity="0.92" />
+        <rect x="38" y="25" width="12" height="30" rx="6" transform="rotate(8 44 40)" fill="#C69573" fillOpacity="0.92" />
+        <rect x="46" y="28" width="12" height="30" rx="6" transform="rotate(24 52 43)" fill="#E4BCA1" stroke="#B89560" strokeWidth="0.8" />
+        {/* Delicate sparkle & brass rivet */}
+        <circle cx="40" cy="54" r="3" fill="#B89560" />
+        <path d="M40 12l1.4 4.2L45.6 17.6l-4.2 1.4L40 23.2l-1.4-4.2-4.2-1.4 4.2-1.4L40 12Z" fill="#B89560" />
       </svg>
     ),
     previewColors: ['#3b2219', '#633d2e', '#946343', '#c69573', '#e4bca1'],
   },
   {
     key: 'wardrobe',
-    eyebrow: 'Private Haute Horlogerie',
+    eyebrow: 'Private Curated Wardrobe',
     title: 'Your Private Wardrobe Vault',
     desc: 'Each 1-of-1 silhouette or reserved edit piece lives in your personal digital wardrobe vault. Access private styling records and track your curated garments.',
     tag: 'One-of-One Edits',
     actionText: 'Enter Private Wardrobe',
     actionLink: '/wardrobe',
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z" />
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <circle cx="40" cy="40" r="34" fill="#FAF6EF" stroke="#E4D9C7" strokeWidth="1" />
+        {/* Atelier hanger */}
+        <path d="M40 22a3.2 3.2 0 1 1 3 3.2c-1.7.6-3 1.6-3 3.3" stroke="#B89560" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M40 28.5 19 41.5a2 2 0 0 0 1 3.7h40a2 2 0 0 0 1-3.7L40 28.5Z" stroke="#2C2623" strokeWidth="1.4" fill="#F2E8D8" fillOpacity="0.55" />
+        {/* Draped garment */}
+        <path d="M28 45.2v13c0 1.4 1 2.4 2.4 2.4h19.2c1.4 0 2.4-1 2.4-2.4v-13" stroke="#2C2623" strokeWidth="1.3" fill="#FFFDF9" />
+        <path d="M35 45.2c1.5 5 2 9.8 1.4 15.4M45 45.2c-1.5 5-2 9.8-1.4 15.4" stroke="#B89560" strokeWidth="1" strokeLinecap="round" />
       </svg>
     ),
   },
@@ -44,41 +56,63 @@ const FEATURES = [
     actionText: 'Setup Wearer Measurements',
     actionLink: '/account#wearers',
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <circle cx="40" cy="40" r="34" fill="#FAF6EF" stroke="#E4D9C7" strokeWidth="1" />
+        {/* Dress form silhouette */}
+        <path d="M37 18h6v4h-6z" fill="#B89560" />
+        <path d="M34 24c0 3 2 5 6 5s6-2 6-5l5 8-3 8c-.6 2-.6 4 0 6l4 10H28l4-10c.6-2 .6-4 0-6l-3-8 5-8Z" fill="#F2E8D8" fillOpacity="0.7" stroke="#2C2623" strokeWidth="1.35" strokeLinejoin="round" />
+        <path d="M40 56v6M34 62h12" stroke="#2C2623" strokeWidth="1.4" strokeLinecap="round" />
+        {/* Subtle tailor measuring tape */}
+        <path d="M24 41c6 2.5 26 2.5 32 0" stroke="#752238" strokeWidth="1.5" strokeDasharray="3 2.5" strokeLinecap="round" />
       </svg>
     ),
   },
   {
     key: 'membership',
     eyebrow: 'The Luxury Circle',
-    title: 'Club Vishrea Membership',
+    title: 'Walkin Wardrobe Membership',
     desc: 'Experience our monthly luxury subscription: 4 wardrobe credits every month, 48-hour early access to couture drops, complimentary studio pickups, and concierge styling.',
     tag: 'VIP Privileges',
-    actionText: 'Discover Club Vishrea',
+    actionText: 'Discover Membership',
     actionLink: '/membership',
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+      <svg width="68" height="68" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+        <circle cx="40" cy="40" r="34" fill="#FAF6EF" stroke="#E4D9C7" strokeWidth="1" />
+        {/* Embossed atelier card */}
+        <rect x="17" y="27" width="46" height="28" rx="4" fill="#1E1A1C" stroke="#B89560" strokeWidth="1.3" />
+        <rect x="21" y="31" width="38" height="20" rx="2" stroke="#B89560" strokeOpacity="0.45" strokeWidth="0.9" />
+        {/* Monogram V & gold chip */}
+        <path d="M35 37l5 10 5-10" stroke="#D4B886" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M25 45h6M49 45h6" stroke="#B89560" strokeOpacity="0.65" strokeWidth="1" strokeLinecap="round" />
+        <path d="M55 20l1.2 3.2 3.2 1.2-3.2 1.2L55 28.8l-1.2-3.2-3.2-1.2 3.2-1.2L55 20Z" fill="#B89560" />
       </svg>
     ),
   },
   {
     key: 'style-assistant',
     eyebrow: '24/7 AI Concierge',
-    title: 'AI Style Assistant',
-    desc: 'Need styling advice, occasion pairings, or silhouette advice? Our intelligent styling assistant is always accessible in the bottom right corner.',
+    title: 'Atelier Style Concierge',
+    desc: 'Need styling advice, occasion pairings, or silhouette advice? Our intelligent styling concierge is always accessible in the bottom right corner.',
     tag: 'Personal Stylist',
     actionText: 'Start Browsing Catalogue',
     actionLink: '/catalogue',
     icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-      </svg>
+      <img
+        src="/assets/concierge-brand.png"
+        alt="Vishrea Atelier Concierge"
+        width="68"
+        height="68"
+        style={{
+          width: 68,
+          height: 68,
+          borderRadius: '50%',
+          objectFit: 'cover',
+          aspectRatio: '1 / 1',
+          border: '1.5px solid #B89560',
+          background: '#FAF8F5',
+          display: 'block',
+        }}
+      />
     ),
   },
 ];
@@ -240,10 +274,27 @@ function OnboardingWizard({ user, needsProfile, completeProfile, completeOnboard
         {stage === 'profile' ? (
           /* STAGE 1: MANDATORY PROFILE CREATION */
           <div style={{ padding: 'clamp(20px, 4.5vw, 44px)' }}>
-            <div style={{ textAlign: 'center', marginBottom: 28 }}>
+            <div style={{ textAlign: 'center', marginBottom: 26 }}>
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: '50%',
+                  background: '#FAF6EF',
+                  border: '1px solid #E4D9C7',
+                  display: 'grid',
+                  placeItems: 'center',
+                  margin: '0 auto 14px',
+                }}
+              >
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                  <path d="M16 7a2.5 2.5 0 1 1 2.2 2.5c-1.2.4-2.2 1.2-2.2 2.5" stroke="#B89560" strokeWidth="1.4" strokeLinecap="round" />
+                  <path d="M16 12 5 20.5a1.5 1.5 0 0 0 .9 2.7h20.2a1.5 1.5 0 0 0 .9-2.7L16 12Z" stroke="#2C2623" strokeWidth="1.35" fill="#F2E8D8" fillOpacity="0.6" />
+                </svg>
+              </div>
               <span
                 style={{
-                  fontSize: 11,
+                  fontSize: 10.5,
                   letterSpacing: '0.18em',
                   textTransform: 'uppercase',
                   color: 'var(--wine, #752238)',
@@ -319,8 +370,12 @@ function OnboardingWizard({ user, needsProfile, completeProfile, completeOnboard
 
               {/* YOUR SIZE & FIT PROFILE */}
               <div style={{ borderTop: '1px solid var(--line, #e2dcd7)', paddingTop: 18, marginTop: 4 }}>
-                <span style={{ fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--wine, #752238)', fontWeight: 600, display: 'block', marginBottom: 4 }}>
-                  Your Size & Fit Profile
+                <span style={{ fontSize: 10.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--wine, #752238)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+                    <path d="M2 5.5h12v5H2z" />
+                    <path d="M5 5.5v2.2M8 5.5v3M11 5.5v2.2" />
+                  </svg>
+                  Your Size &amp; Fit Profile
                 </span>
                 <p style={{ fontSize: 12, color: 'var(--muted, #666)', margin: '0 0 14px', lineHeight: 1.5 }}>
                   Vishrea curates collections matching your exact sizing so you only see pieces that fit.
@@ -699,16 +754,15 @@ function OnboardingWizard({ user, needsProfile, completeProfile, completeOnboard
               >
                 <div
                   style={{
-                    width: 56,
-                    height: 56,
+                    width: 76,
+                    height: 76,
                     borderRadius: '50%',
                     background: '#ffffff',
-                    border: '1px solid #dfd6cd',
+                    border: '1px solid #e7ded5',
                     display: 'grid',
                     placeItems: 'center',
-                    color: 'var(--wine, #752238)',
                     flexShrink: 0,
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.04)',
+                    boxShadow: '0 6px 18px rgba(44, 38, 35, 0.06)',
                   }}
                 >
                   {currentFeature.icon}

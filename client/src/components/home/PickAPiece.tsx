@@ -37,7 +37,7 @@ const DEFAULT_CATEGORIES: CategoryItem[] = [
     name: 'Tops & Blouses',
     tagline: 'STARTING ₹1,250 • CHIC & EVERYDAY',
     cls: 'cat-tops',
-    image: '/assets/tops.jpg',
+    image: '/assets/placeholders/placeholder-top.jpg',
   },
   {
     slug: 'pants',
@@ -215,7 +215,8 @@ const TiltableCategoryCard: React.FC<CardItemProps> = ({
           lineHeight: 0.88,
           letterSpacing: '-0.04em',
           textTransform: 'uppercase',
-          color: 'rgba(255, 255, 255, 0.95)',
+          color: '#ffffff',
+          textShadow: '0 2px 12px rgba(18, 17, 18, 0.45)',
           zIndex: 1,
           wordBreak: 'break-word',
           pointerEvents: 'none',
@@ -409,7 +410,7 @@ export const PickAPiece: React.FC<PickAPieceProps> = ({
         image_url:
           cat.image ||
           (cat.cls === 'cat-tops'
-            ? '/assets/tops.jpg'
+            ? '/assets/placeholders/placeholder-top.jpg'
             : cat.cls === 'cat-dresses'
             ? 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=82'
             : cat.cls === 'cat-coords'

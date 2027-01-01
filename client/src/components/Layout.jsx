@@ -156,8 +156,16 @@ export const Header = () => {
         >
           {menuOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
-        <Link className="wordmark" to="/">
-          VISHREA <span>STUDIO</span>
+        <Link className="wordmark vs-wordmark-logo" to="/" aria-label="Vishrea Studio Home">
+          <img
+            src="/assets/vishrea-logo.jpg"
+            alt="Vishrea Studio"
+            className="vs-header-logo"
+            width="180"
+            height="62"
+            loading="eager"
+            decoding="async"
+          />
         </Link>
         <nav className="main-nav" aria-label="Main navigation">
           {NAV.map(([to, label]) => (
@@ -218,8 +226,16 @@ export const Header = () => {
           <nav className="vs-drawer-panel" aria-label="Mobile navigation">
             <div className="vs-drawer-header">
               <div>
-                <Link className="wordmark" to="/" onClick={() => setMenuOpen(false)}>
-                  VISHREA <span>STUDIO</span>
+                <Link className="wordmark vs-wordmark-logo" to="/" onClick={() => setMenuOpen(false)} aria-label="Vishrea Studio Home">
+                  <img
+                    src="/assets/vishrea-logo.jpg"
+                    alt="Vishrea Studio"
+                    className="vs-header-logo"
+                    width="160"
+                    height="55"
+                    loading="eager"
+                    decoding="async"
+                  />
                 </Link>
                 <p className="vs-drawer-subtitle">Bengaluru Atelier</p>
               </div>

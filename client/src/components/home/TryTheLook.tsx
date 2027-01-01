@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArcEngine } from './ArcEngine';
 import type { TryTheLookProps, LookItem, LookPiece, CatalogueProduct } from './types';
 import { readLikes, toggleLike, likeAllInLook } from '../../lib/likes';
+import { imageFor } from '../../lib/imageFor';
 import './home-sections.css';
 
 // SVG Icons (Strictly SVG icons only, no emojis)
@@ -85,7 +86,7 @@ const FALLBACK_NEW_ARRIVALS: CatalogueProduct[] = [
     slug: 'sculpted-everyday-top',
     category: 'Tops',
     price_inr: 2190,
-    image_url: '/assets/tops.jpg',
+    image_url: '/assets/placeholders/placeholder-top.jpg',
     color: '#1a1719',
     available: true,
   },
@@ -250,7 +251,7 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
           name: prod.name,
           category: prod.category || 'Vishrea Studio',
           price_inr: prod.price_inr ?? null,
-          image_url: prod.image_url || (Array.isArray(prod.images) ? prod.images[0] : null) || null,
+          image_url: prod.image_url || (Array.isArray(prod.images) ? prod.images[0] : null) || imageFor(prod),
           color: prod.color || '#7B1426',
           product: prod,
         };
@@ -497,6 +498,11 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
               const productSlug = piece.product?.slug || '';
               const productHref = productSlug ? `/product/${encodeURIComponent(productSlug)}` : '/catalogue';
 
+              const thumbUrl = piece.image_url || imageFor(piece.product || piece);
+              const eyebrowCat = piece.category && piece.category.trim().toLowerCase() !== 'vishrea studio'
+                ? piece.category.toUpperCase()
+                : 'COLLECTION';
+
               return (
                 <li key={piece.id} className="vishrea-piece-item" onClick={() => onSelectPiece?.(piece)}>
                   {/* Real Product Thumbnail linking to PDP */}
@@ -504,20 +510,30 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
                     to={productHref}
                     className="vishrea-piece-thumb"
                     style={{
-                      backgroundImage: piece.image_url ? `url(${piece.image_url})` : undefined,
-                      backgroundSize: 'cover',
-                      backgroundPosition: 'center',
-                      backgroundColor: piece.image_url ? undefined : 'rgba(123, 20, 38, 0.08)',
                       display: 'block',
                       textDecoration: 'none',
+                      overflow: 'hidden',
+                      backgroundColor: 'var(--cream, #f8f3ec)',
                     }}
                     aria-label={`View ${piece.name}`}
-                  />
+                  >
+                    <img
+                      src={thumbUrl}
+                      alt={piece.name}
+                      loading="lazy"
+                      decoding="async"
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = imageFor({ ...piece, image_url: null });
+                      }}
+                    />
+                  </Link>
 
                   {/* Real Piece info linking to PDP */}
                   <div className="vishrea-piece-info">
                     <small className="vishrea-piece-eyebrow">
-                      VISHRÉA · {piece.category?.toUpperCase() || 'STUDIO'}
+                      VISHRÉA · {eyebrowCat}
                     </small>
                     <Link
                       to={productHref}
