@@ -1,16 +1,18 @@
 {
   "watch": [
     "server.js",
-    "api",
-    "lib",
-    ".env",
-    "vishrea-react/src/site.config.js",
-    "vishrea-react/src/content",
-    "vishrea-react/src/lib/pages.js",
-    "vishrea-react/src/lib/schema.js",
-    "vishrea-react/src/lib/productCopy.js"
+    "server/src",
+    "shared",
+    ".env"
   ],
   "ext": "js,json",
-  "ignore": ["test/**", "scratch/**", "docs/**", "public/**", "vishrea-react/dist/**", "node_modules/**"],
+  "ignore": [
+    "tests/**",
+    "scratch/**",
+    "docs/**",
+    "public/**",
+    "client/dist/**",
+    "node_modules/**"
+  ],
   "delay": 750
 }

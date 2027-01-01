@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
-import { pool, db } from '../lib/db.js';
-import { config } from '../lib/config.js';
-import { auth, AUTH_COOKIE, cookieOptions, isAdminRow, onAdminAllowlist, hasAdminRole } from '../lib/auth.js';
-import { verifySupabaseAccessToken } from '../lib/supabase.js';
+import { pool, db } from '../../server/src/lib/db.js';
+import { config } from '../../server/src/lib/config.js';
+import { auth, AUTH_COOKIE, cookieOptions, isAdminRow, onAdminAllowlist, hasAdminRole } from '../../server/src/lib/auth.js';
+import { verifySupabaseAccessToken } from '../../server/src/lib/supabase.js';
 
 async function runSecurityTests() {
   console.log('================================================================');
@@ -26,7 +26,7 @@ async function runSecurityTests() {
   await test('Invalid OTP is rejected', async () => {
     // When an invalid OTP is checked against local or Supabase, it must fail
     const row = { email: 'test@example.com', code_hash: 'somehash', expires_at: new Date(Date.now() + 60000) };
-    const { otpMatches } = await import('../lib/auth.js');
+    const { otpMatches } = await import('../../server/src/lib/auth.js');
     assert.equal(otpMatches(row.code_hash, 'test@example.com', '999999'), false);
   });
 

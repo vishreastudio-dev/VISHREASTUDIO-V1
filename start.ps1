@@ -50,9 +50,9 @@ if (-not (Test-Path "node_modules")) {
 }
 
 # 4. Check React Client Build
-if (-not (Test-Path "vishrea-react\dist\index.html")) {
-    Write-Host "[*] Building React frontend (vishrea-react)..." -ForegroundColor Yellow
-    Push-Location "vishrea-react"
+if (-not (Test-Path "client\dist\index.html")) {
+    Write-Host "[*] Building React frontend (client)..." -ForegroundColor Yellow
+    Push-Location "client"
     if (-not (Test-Path "node_modules")) {
         npm install
     }

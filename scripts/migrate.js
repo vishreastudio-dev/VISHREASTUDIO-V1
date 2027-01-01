@@ -1,12 +1,12 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { assertNotProductionTarget } from '../lib/config.js';
-import { pool } from '../lib/db.js';
+import { assertNotProductionTarget } from '../server/src/lib/config.js';
+import { pool } from '../server/src/lib/db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const migrationsDir = path.join(__dirname, '..', 'migrations');
+const migrationsDir = path.join(__dirname, '..', 'database', 'migrations');
 
 async function runMigrations({ seedDemo = false, quiet = false } = {}) {
   const say = (...a) => { if (!quiet) console.log(...a); };
@@ -45,7 +45,7 @@ async function runMigrations({ seedDemo = false, quiet = false } = {}) {
       }
     }
 
-    const { POLICIES } = await import('../vishrea-react/src/content/policies.js');
+    const { POLICIES } = await import('../shared/content/policies.js');
     for (const [slug, page] of Object.entries(POLICIES)) {
       await client.query(
         'INSERT INTO legal_pages (slug, title, body) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING',
@@ -56,7 +56,7 @@ async function runMigrations({ seedDemo = false, quiet = false } = {}) {
 
     if (seedDemo) {
       if (process.env.NODE_ENV === 'production') throw new Error('Refusing to seed demo data in production');
-      await client.query(fs.readFileSync(path.join(__dirname, 'seed-demo.sql'), 'utf8'));
+      await client.query(fs.readFileSync(path.join(__dirname, '..', 'database', 'seeds', 'seed-demo.sql'), 'utf8'));
       say('[Migration] Demo catalogue seeded.');
     }
 

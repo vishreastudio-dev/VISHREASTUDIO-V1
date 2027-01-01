@@ -1,5 +1,5 @@
-import { config } from '../lib/config.js';
-import { getSupabaseAdmin } from '../lib/supabase.js';
+import { config } from '../../server/src/lib/config.js';
+import { getSupabaseAdmin } from '../../server/src/lib/supabase.js';
 
 async function check() {
   console.log('SUPABASE_CONFIG:');

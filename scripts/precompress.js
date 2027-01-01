@@ -5,7 +5,7 @@ import path from 'path';
 import zlib from 'zlib';
 import { fileURLToPath } from 'url';
 
-const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vishrea-react', 'dist', 'assets');
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'client', 'dist', 'assets');
 if (!fs.existsSync(dir)) {
   console.error(`[precompress] ${dir} not found; run the client build first`);
   process.exit(1);

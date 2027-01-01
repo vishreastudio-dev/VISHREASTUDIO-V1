@@ -52,9 +52,9 @@ else
 fi
 
 # 4. Check React Client Build
-if [ ! -f "vishrea-react/dist/index.html" ]; then
-  echo "[*] Building React frontend (vishrea-react)..."
-  (cd vishrea-react && [ ! -d "node_modules" ] && npm install; npm run build)
+if [ ! -f "client/dist/index.html" ]; then
+  echo "[*] Building React frontend (client)..."
+  (cd client && [ ! -d "node_modules" ] && npm install; npm run build)
   echo "[✓] React production bundle built."
 else
   echo "[✓] React production bundle verified."

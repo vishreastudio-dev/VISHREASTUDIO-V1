@@ -43,14 +43,15 @@ Vishrea Studio is an independent fashion label and physical atelier based in Ele
 
 ## 3. Architecture Overview
 
-Vishrea Studio is structured as a **modular monolith** with server-side rendered OpenGraph metadata and static precompression:
-1. **API Layer (`api/`)**: Domain-specific REST routers handling request validation, rate limiting, and response serialization.
-2. **Business Logic Layer (`lib/`)**: Pure services handling inventory reservations, pricing calculations, credits, and memberships.
-3. **Database Migrations (`migrations/`)**: 30 forward-only, transactional SQL migrations tracked in `_schema_migrations`.
-4. **Client Layer (`vishrea-react/`)**: High-performance React 19 single-page application precompressed with Brotli for sub-second page loads.
-5. **AI Discoverability (`llms.txt`, SSR SEO)**: Dynamic Schema.org `ClothingStore` and `Product` JSON-LD graphs with GeoCoordinates and LLM knowledge grounding.
+Vishrea Studio is structured as a **client–server modular monolith** with server-side rendered OpenGraph metadata and static precompression:
+1. **Entry Shim (`server.js`)**: Root production entrypoint delegating to `server/src/app.js` (exports `createApp` and `startBackgroundJobs`).
+2. **Server Layer (`server/src/`)**: `app.js` (Express composition root), `api/` (domain REST routers & Razorpay webhook), and `lib/` (business logic: pricing, inventory, billing, auth, storage, SEO).
+3. **Shared Layer (`shared/`)**: Framework-independent config (`site.js`, `heroCarousel.js`), content (`categories.js`, `faqs.js`, `pages.js`, `policies.js`), and SEO helpers (`productCopy.js`, `schema.js`).
+4. **Database Layer (`database/`)**: 30 forward-only, transactional SQL migrations (`database/migrations/001–030`) and demo seed (`database/seeds/seed-demo.sql`).
+5. **Client Layer (`client/`)**: React 19 single-page application precompressed with Brotli for sub-second page loads.
+6. **AI Discoverability (`llms.txt`, SSR SEO)**: Dynamic Schema.org `ClothingStore` and `Product` JSON-LD graphs with GeoCoordinates and LLM knowledge grounding.
 
-Detailed architecture specifications: [docs/architecture/SUPABASE_AUTH_ARCHITECTURE.md](docs/architecture/SUPABASE_AUTH_ARCHITECTURE.md).
+Detailed architecture specifications: [docs/architecture/FINAL_RESTRUCTURING_REPORT.md](docs/architecture/FINAL_RESTRUCTURING_REPORT.md) and [docs/architecture/SUPABASE_AUTH_ARCHITECTURE.md](docs/architecture/SUPABASE_AUTH_ARCHITECTURE.md).
 
 ---
 
@@ -58,20 +59,30 @@ Detailed architecture specifications: [docs/architecture/SUPABASE_AUTH_ARCHITECT
 
 ```text
 VISHREA-STUDIO/
-├── api/             # REST API endpoint definitions (Express routers)
-├── lib/             # Business logic: pricing, inventory, billing, auth, storage, SEO
-├── migrations/      # Sequential PostgreSQL migrations (001–030)
-├── public/          # Static assets served by backend SSR router
-├── scripts/         # Operational, migration, load testing & maintenance CLI scripts
-│   └── validation/  # Reusable integration and security audit scripts
-├── test/            # Node.js native test runner suites (*.test.js)
-├── tests/qa/        # Newman (Postman), k6 load scripts, end-to-end integration
-├── postman/         # Postman collection & environment configuration
-├── seo-rules/       # Accessibility, performance, and Schema.org standards
-├── vishrea-react/   # React 19 / Vite storefront client application
-│   ├── public/      # Favicons, robots.txt, llms.txt, llms-full.txt
-│   └── src/         # Storefront components, pages, context, and styles
-├── docs/            # Centralized documentation organized by functional domain
+├── server.js          # Root production entry shim delegating to server/src/app.js
+├── server/src/
+│   ├── app.js         # Express composition root, middleware, routes, SEO & background jobs
+│   ├── api/           # REST API endpoint definitions (Express routers & webhooks)
+│   └── lib/           # Business logic: pricing, inventory, billing, auth, storage, SEO
+├── shared/
+│   ├── config/        # Framework-independent site & hero carousel config
+│   ├── content/       # Shared categories, FAQs, pages & legal policies
+│   └── seo/           # Shared product copy & Schema.org helpers
+├── database/
+│   ├── migrations/    # Sequential PostgreSQL migrations (001–030)
+│   └── seeds/         # Demo seed SQL (development only)
+├── public/            # Static assets served by backend SSR router
+├── scripts/           # Operational, migration, precompress, load testing & maintenance CLI scripts
+│   └── validation/    # Reusable integration and security audit scripts
+├── tests/
+│   ├── node/          # Node.js native test runner suites (*.test.js)
+│   └── qa/            # Newman (Postman), k6 load scripts, end-to-end integration
+├── postman/           # Postman collection & environment configuration
+├── seo-rules/         # Accessibility, performance, and Schema.org standards
+├── client/     # React 19 / Vite storefront client application
+│   ├── public/        # Favicons, robots.txt, llms.txt, llms-full.txt
+│   └── src/           # Storefront components, pages, context, and styles
+├── docs/              # Centralized documentation organized by functional domain
 │   ├── architecture/
 │   ├── database/
 │   ├── security/
@@ -81,11 +92,8 @@ VISHREA-STUDIO/
 │   ├── audits/
 │   ├── seo/
 │   └── maintenance/
-├── .env.example              # Baseline configuration template
-├── .env.development.example  # Development configuration template
-├── .env.production.example   # Production configuration template
-├── package.json              # Backend package manifest
-├── server.js                 # Express application entrypoint
+├── .env.example              # Canonical configuration template (server + public VITE_* keys)
+├── package.json              # Root package manifest
 ├── start.ps1                 # Windows automated launcher
 └── start.sh                  # Linux / VPS automated launcher
 ```
@@ -110,21 +118,17 @@ Clone the repository and install dependencies for both the root backend and the 
 npm install
 
 # 2. Install storefront dependencies
-cd vishrea-react && npm install && cd ..
+cd client && npm install && cd ..
 ```
 
 ---
 
 ## 7. Environment Setup
 
-Choose between local isolated development or production configuration templates:
+Copy the canonical template to root `.env` (Vite loads public `VITE_*` variables from the root via `envDir: '..'`):
 
 ```bash
-# For local development:
-cp .env.development.example .env
-
-# For production deployment:
-cp .env.production.example .env.production
+cp .env.example .env
 ```
 
 Key environment variables:
@@ -165,7 +169,7 @@ npm run build
 npm run build:client
 ```
 
-Build outputs are generated in `vishrea-react/dist/` and precompressed to `.br` archives saving over 77% transfer bandwidth.
+Build outputs are generated in `client/dist/` and precompressed to `.br` archives saving over 77% transfer bandwidth.
 
 ---
 
@@ -180,7 +184,7 @@ npm start
 
 ## 11. Database Migration Instructions
 
-Migrations are strictly sequential (`migrations/001_*.sql` through `migrations/030_*.sql`):
+Migrations are strictly sequential (`database/migrations/001_*.sql` through `database/migrations/030_*.sql`):
 
 ```bash
 # Apply pending migrations
@@ -267,7 +271,7 @@ Static AI discoverability files:
 ## 16. Vercel Frontend Configuration
 
 For deploying the React SPA on Vercel:
-- **Root Directory**: `vishrea-react`
+- **Root Directory**: `client`
 - **Build Command**: `npm run build`
 - **Output Directory**: `dist`
 - **Environment Variables**:
@@ -282,7 +286,7 @@ For deploying the Express server on Render:
 - **Environment**: Node
 - **Build Command**: `npm install && npm run build`
 - **Start Command**: `npm start`
-- **Environment Variables**: Configure from [.env.production.example](file:///d:/Projects/VDEV/VISHREA-STUDIO-main%20-%20Copy/.env.production.example). Ensure `TRUST_PROXY=1` is set.
+- **Environment Variables**: Configure from [.env.example](.env.example) in your hosting provider's secret store. Ensure `TRUST_PROXY=1` is set.
 
 ---
 

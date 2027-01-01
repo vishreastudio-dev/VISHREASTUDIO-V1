@@ -5,7 +5,7 @@
  *
  *   node scripts/check-environment.js
  */
-import { config, isRemoteDatabase, supabaseProjectRef } from '../lib/config.js';
+import { config, isRemoteDatabase, supabaseProjectRef } from '../server/src/lib/config.js';
 
 const dbUrl = process.env.DATABASE_URL || '';
 let dbHost = '(unset)';

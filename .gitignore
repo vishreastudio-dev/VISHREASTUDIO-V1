@@ -9,7 +9,7 @@ lerna-debug.log*
 
 # Production Build Artifacts
 dist/
-vishrea-react/dist/
+client/dist/
 dist-ssr/
 *.local
 
@@ -17,9 +17,8 @@ dist-ssr/
 .env
 .env.*
 !.env.example
-!.env.production.example
-vishrea-react/.env
-vishrea-react/.env.*
+client/.env
+client/.env.*
 
 # Logs and local working output (load-test results, server logs)
 logs/

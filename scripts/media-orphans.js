@@ -12,10 +12,10 @@
  */
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { assertNotProductionTarget, config } from '../lib/config.js';
-import { db, pool } from '../lib/db.js';
-import { allReferencedValues } from '../lib/media-references.js';
-import { bucketPlan, listObjects, safeDelete } from '../lib/storage.js';
+import { assertNotProductionTarget, config } from '../server/src/lib/config.js';
+import { db, pool } from '../server/src/lib/db.js';
+import { allReferencedValues } from '../server/src/lib/media-references.js';
+import { bucketPlan, listObjects, safeDelete } from '../server/src/lib/storage.js';
 
 export async function findOrphans({ c = db, minAgeHours = 24 } = {}) {
   const referenced = await allReferencedValues(c);

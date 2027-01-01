@@ -1,7 +1,7 @@
-import { createApp } from '../server.js';
+import { createApp } from '../../server.js';
 import http from 'http';
 import assert from 'node:assert/strict';
-import { auth, AUTH_COOKIE } from '../lib/auth.js';
+import { auth, AUTH_COOKIE } from '../../server/src/lib/auth.js';
 
 async function testAll() {
   const app = await createApp();

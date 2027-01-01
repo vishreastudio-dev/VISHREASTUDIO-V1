@@ -21,10 +21,10 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
-import { assertNotProductionTarget, config } from '../lib/config.js';
-import { db, pool } from '../lib/db.js';
-import { UPLOAD_DIR, imageDimensions, mp4DurationSeconds, sniff } from '../lib/uploads.js';
-import { PURPOSES, bucketFor, displayUrl, inspect, putObject, readObject } from '../lib/storage.js';
+import { assertNotProductionTarget, config } from '../server/src/lib/config.js';
+import { db, pool } from '../server/src/lib/db.js';
+import { UPLOAD_DIR, imageDimensions, mp4DurationSeconds, sniff } from '../server/src/lib/uploads.js';
+import { PURPOSES, bucketFor, displayUrl, inspect, putObject, readObject } from '../server/src/lib/storage.js';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const OUT_DIR = path.join(root, 'scratch', 'media-migration');

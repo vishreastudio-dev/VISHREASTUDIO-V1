@@ -1,7 +1,7 @@
 // EXPLAIN ANALYZE for the main read paths against the local load-test database (see scripts/load-test.js).
 // Run: NODE_ENV=test node scripts/explain-queries.js
 import pg from 'pg';
-import { VARIANT_SUMMARY_SQL, dropVisibleSql } from '../lib/catalogue.js';
+import { VARIANT_SUMMARY_SQL, dropVisibleSql } from '../server/src/lib/catalogue.js';
 
 const c = new pg.Client({ connectionString: process.env.LOADTEST_DATABASE_URL || 'postgresql://postgres@127.0.0.1:55432/vishrea_load' });
 await c.connect();

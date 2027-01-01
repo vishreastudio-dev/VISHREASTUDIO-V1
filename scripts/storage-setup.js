@@ -8,8 +8,8 @@
  * Never deletes a bucket or any object. Needs STORAGE_DRIVER=supabase, SUPABASE_URL and
  * SUPABASE_SERVICE_ROLE_KEY (server-side only).
  */
-import { assertNotProductionTarget, config } from '../lib/config.js';
-import { bucketPlan, ensureBuckets } from '../lib/storage.js';
+import { assertNotProductionTarget, config } from '../server/src/lib/config.js';
+import { bucketPlan, ensureBuckets } from '../server/src/lib/storage.js';
 
 if (config.storage.driver !== 'supabase') {
   console.error('[storage-setup] STORAGE_DRIVER is not "supabase"; nothing to check.');

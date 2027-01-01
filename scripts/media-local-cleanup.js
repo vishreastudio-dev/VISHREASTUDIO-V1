@@ -17,9 +17,9 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
-import { pool } from '../lib/db.js';
-import { countReferences } from '../lib/media-references.js';
-import { UPLOAD_DIR } from '../lib/uploads.js';
+import { pool } from '../server/src/lib/db.js';
+import { countReferences } from '../server/src/lib/media-references.js';
+import { UPLOAD_DIR } from '../server/src/lib/uploads.js';
 
 const NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,119}$/;
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');

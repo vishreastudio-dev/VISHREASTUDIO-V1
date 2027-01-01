@@ -8,8 +8,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { pool } from '../lib/db.js';
-import { sitemapEntries } from '../lib/seo.js';
+import { pool } from '../server/src/lib/db.js';
+import { sitemapEntries } from '../server/src/lib/seo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -32,8 +32,8 @@ async function main() {
   try {
     const entries = await sitemapEntries();
     const xml = formatXml(entries);
-    const pubPath = path.join(root, 'vishrea-react', 'public', 'sitemap.xml');
-    const distPath = path.join(root, 'vishrea-react', 'dist', 'sitemap.xml');
+    const pubPath = path.join(root, 'client', 'public', 'sitemap.xml');
+    const distPath = path.join(root, 'client', 'dist', 'sitemap.xml');
 
     fs.writeFileSync(pubPath, xml, 'utf8');
     console.log(`[sitemap] Wrote ${entries.length} URLs to ${pubPath}`);

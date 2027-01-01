@@ -1,0 +1,2 @@
+// Compatibility re-export shim. Canonical source lives at shared/content/pages.js.
+export * from '../../../shared/content/pages.js';

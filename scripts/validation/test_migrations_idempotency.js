@@ -1,11 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { pool, db } from '../lib/db.js';
+import { pool, db } from '../../server/src/lib/db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const migrationsDir = path.join(__dirname, '..', 'migrations');
+const migrationsDir = path.join(__dirname, '..', 'database', 'migrations');
 
 async function testMigrations() {
   console.log('Testing migrations idempotency on dev DB...');
