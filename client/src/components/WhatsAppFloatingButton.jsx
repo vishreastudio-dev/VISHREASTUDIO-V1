@@ -10,14 +10,8 @@ export const WhatsAppFloatingButton = () => {
 
   return (
     <aside
+      className="vs-wa-float"
       aria-label="WhatsApp Support"
-      style={{
-        position: 'fixed',
-        left: '24px',
-        bottom: '24px',
-        zIndex: 9999,
-        lineHeight: 0,
-      }}
     >
       <a
         href={waUrl}
@@ -25,20 +19,7 @@ export const WhatsAppFloatingButton = () => {
         rel="noopener noreferrer"
         aria-label="Chat with Vishrea Studio on WhatsApp"
         title="Chat with Vishrea Studio on WhatsApp"
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'none',
-          border: 'none',
-          padding: 0,
-          cursor: 'pointer',
-          borderRadius: '50%',
-          filter: 'drop-shadow(0 4px 12px rgba(0, 0, 0, 0.18))',
-          transition: 'transform 0.2s ease',
-        }}
-        onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08)'; }}
-        onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+        className="vs-wa-float-link"
       >
         <svg
           width="48"

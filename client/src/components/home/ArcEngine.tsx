@@ -218,11 +218,11 @@ export function ArcEngine<T>({
           ? centreScale
           : Math.max(0.7, 1 - Math.min(absD, 3) * 0.07);
 
-        // Opacity falls with |d|
-        const targetOpacity = prefersReduced
-          ? isActive
-            ? 1
-            : 0.15
+        // Opacity falls with |d|; active card is always 100% opaque to prevent rear bleed-through
+        const targetOpacity = isActive
+          ? 1
+          : prefersReduced
+          ? 0.15
           : Math.max(0, 1 - absD * fade);
 
         // Blur: centre sharp, sides blurred up to 6px
@@ -230,7 +230,7 @@ export function ArcEngine<T>({
         const blurPx = blur && !prefersReduced ? (isActive ? 0 : Math.min(absD, 3) * blurMultiplier) : 0;
         const filterStr = blurPx > 0 ? `blur(${blurPx}px)` : 'none';
 
-        const zIndex = 50 - Math.round(absD);
+        const zIndex = isActive ? 60 : 50 - Math.round(absD);
 
         return (
           <motion.div

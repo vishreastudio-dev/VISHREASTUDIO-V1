@@ -559,6 +559,13 @@ body {
 .announcement {
   background: var(--vs-charcoal);
   letter-spacing: 0.1em;
+  gap: 8px;
+}
+
+.announcement-sep {
+  display: inline-block;
+  padding: 0 2px;
+  opacity: 0.7;
 }
 
 /* Global accessible focus ring */
@@ -784,6 +791,33 @@ body {
   background: #d4b886;
 }
 
+/* Keep badges cleanly clear of circular heart button on narrow mobile cards */
+@media (max-width: 560px) {
+  .product-badge {
+    left: 6px;
+    top: 6px;
+    max-width: calc(100% - 54px);
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    padding: 4px 10px 4px 7px;
+  }
+
+  .product-badge.one-of-one-badge,
+  .product-badge.is-offer,
+  .product-badge.is-sold-out {
+    padding: 4px 8px 4px 15px;
+  }
+
+  .product-badge.one-of-one-badge::before,
+  .product-badge.is-offer::before,
+  .product-badge.is-sold-out::before {
+    left: 6px;
+    width: 3px;
+    height: 3px;
+  }
+}
+
 /* ==========================================================================
    Shared Editorial Page Shell (Contact, Legal, Gift Redeem, 404, Orders)
    ========================================================================== */
@@ -916,6 +950,66 @@ body {
 
 .vs-notfound-links a:hover {
   color: var(--vs-charcoal);
+}
+
+/* ==========================================================================
+   WhatsApp Floating Button (tucked cleanly on mobile)
+   ========================================================================== */
+.vs-wa-float {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  line-height: 0;
+}
+
+.vs-wa-float-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.18));
+  transition: transform 0.2s ease;
+}
+
+.vs-wa-float-link:hover {
+  transform: scale(1.08);
+}
+
+@media (max-width: 640px) {
+  .vs-wa-float {
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .vs-wa-float-link svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Prevent floating WhatsApp button from overlapping mobile inputs / search bar */
+  .vs-auth-main {
+    padding-bottom: 84px;
+  }
+
+  .catalogue-wrap {
+    padding-bottom: 88px;
+  }
+
+  .catalogue-hero {
+    padding: 28px 6vw 24px;
+  }
+}
+
+/* Give desktop catalogue sidebar comfortable width so 4–5 digit INR max-price never clips */
+@media (min-width: 961px) {
+  .catalogue-wrap {
+    grid-template-columns: minmax(256px, 272px) minmax(0, 1fr);
+  }
 }
 
 /* ==========================================================================
@@ -1539,6 +1633,7 @@ body {
 }
 
 .mobile-menu.vs-drawer-overlay {
+  z-index: 10050;
   background: rgba(18, 15, 16, 0.52);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1832,6 +1927,8 @@ body {
   color: var(--vs-charcoal);
   text-decoration: underline;
   text-underline-offset: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* AccountNav matching icon polish */
@@ -3968,13 +4065,13 @@ body {
   }
 
   .vs-auth-aside-img {
-    min-height: 160px;
-    max-height: 200px;
-    padding: 14px 16px 0;
+    min-height: 110px;
+    max-height: 140px;
+    padding: 12px 16px 0;
   }
 
   .vs-auth-aside-caption {
-    padding: 14px 22px 20px;
+    padding: 10px 20px 14px;
   }
 
   .vs-order-card {

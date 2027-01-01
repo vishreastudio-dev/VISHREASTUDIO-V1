@@ -61,7 +61,7 @@ function getCspDirectives() {
     `img-src 'self' data: blob: https:${storageOrigin ? ` ${storageOrigin}` : ''} https://www.google-analytics.com https://region1.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://*.googletagmanager.com`,
     // Customer and sample videos
     `media-src 'self' blob: https://commondatastorage.googleapis.com${storageOrigin ? ` ${storageOrigin}` : ''}`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https:",
     "object-src 'none'",
     "base-uri 'self'",

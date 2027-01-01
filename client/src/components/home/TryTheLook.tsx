@@ -423,18 +423,22 @@ export const TryTheLook: React.FC<TryTheLookProps> = ({
                   backgroundColor: '#f6f1e7',
                 }}
               >
-                {/* Subtle gradient vignette at bottom */}
+                {/* Subtle gradient vignette at bottom — active card only so rear text never bleeds through */}
                 <div
                   style={{
                     position: 'absolute',
                     inset: 'auto 0 0 0',
                     height: '35%',
-                    background: 'linear-gradient(to top, rgba(20, 16, 16, 0.75), transparent)',
+                    background: 'linear-gradient(to top, rgba(20, 16, 16, 0.78), transparent)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'flex-end',
                     padding: '16px',
                     color: '#ffffff',
+                    opacity: isActive ? 1 : 0,
+                    visibility: isActive ? 'visible' : 'hidden',
+                    transition: 'opacity 0.25s ease, visibility 0.25s ease',
+                    pointerEvents: isActive ? 'auto' : 'none',
                   }}
                 >
                   <span style={{ fontSize: '0.65rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#C9984A' }}>
