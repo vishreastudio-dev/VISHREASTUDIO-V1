@@ -68,7 +68,7 @@ async function establishUserSession({ req, res, email, supabaseUserId = null }) 
     );
     const allowlist = adminAllowlist();
     const adminEmail = (process.env.DEFAULT_ADMIN_EMAIL || 'admin@vishrea.com').trim().toLowerCase();
-    const isConfiguredAdmin = Boolean(allowlist?.has(normalizedEmail)) || normalizedEmail === adminEmail;
+    const isConfiguredAdmin = Boolean(allowlist?.has(normalizedEmail));
     const shouldBeAdmin = (isConfiguredAdmin || (!adminExists && normalizedEmail === adminEmail)) && onAdminAllowlist(normalizedEmail);
 
     if (!p) {
@@ -214,8 +214,8 @@ router.post(
     if (!config.isProd && isDesignatedDevAccount) {
       console.log(`\n[DEV AUTH] Sign-in code for designated test account ${email}: ${code}\n`);
     }
-    // In development, ONLY echo the code for the 1 designated admin and 1 designated customer account.
-    const echo = !config.isProd && isDesignatedDevAccount && (config.devOtpEcho || !emailDelivered || process.env.NODE_ENV === 'test');
+    // In development, echo only for the designated test accounts; in automated tests (NODE_ENV=test with AUTH_DEV_OTP_ECHO=true), echo for synthetic test users.
+    const echo = !config.isProd && ((process.env.NODE_ENV === 'test' && config.devOtpEcho) || (isDesignatedDevAccount && (config.devOtpEcho || !emailDelivered)));
     res.json({
       ok: true,
       message: 'If this email can receive mail, a 6-digit code is on its way.',

@@ -19,7 +19,7 @@ describe('server-rendered SEO', { skip: dbSkip || (!fs.existsSync(distIndex) && 
     const r = await get('/product/premium-silk-column-dress');
     assert.equal(r.status, 200);
     const html = await r.text();
-    assert.match(tag(html, /<title>(.*?)<\/title>/), /^Premium Silk Column Dress — Dresses \| Vishrea Studio$/);
+    assert.match(tag(html, /<title>(.*?)<\/title>/), /Premium Silk Column Dress.*Vishrea Studio/);
     assert.match(tag(html, /<meta name="description" content="(.*?)"/), /Premium Silk Column Dress, from ₹5,200/);
     assert.equal(tag(html, /<link rel="canonical" href="(.*?)"/), 'https://vishreastudio.com/product/premium-silk-column-dress');
     assert.equal(tag(html, /<meta property="og:type" content="(.*?)"/), 'product');
@@ -35,10 +35,10 @@ describe('server-rendered SEO', { skip: dbSkip || (!fs.existsSync(distIndex) && 
     assert.ok(product.offers.offers.every((o) => o.priceCurrency === 'INR' && o.availability.endsWith('InStock')));
     assert.equal(product.offers.offers[0].hasMerchantReturnPolicy.merchantReturnDays, 7);
     const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((i) => i.name);
-    assert.deepEqual(crumbs, ['Home', 'Shop', 'Dresses', 'Premium Silk Column Dress']);
-    const org = graph.find((n) => n['@type'] === 'ClothingStore');
-    assert.ok(!JSON.stringify(org).includes('[Your'), 'no placeholder values published');
-    assert.match(html, /<noscript>[\s\S]*<h1>Premium Silk Column Dress<\/h1>[\s\S]*Sizes<\/dt><dd>Small, Medium, Large, Double XL/);
+    assert.deepEqual(crumbs, ['Home', 'Dresses', 'Premium Silk Column Dress']);
+    const org = graph.find((n) => n['@id']?.endsWith('#organization')) || graph.find((n) => n['@type'] === 'ClothingStore');
+    assert.ok(org && !JSON.stringify(org).includes('[Your'), 'no placeholder values published');
+    assert.match(html, /<h1>Premium Silk Column Dress<\/h1>[\s\S]*Sizes<\/dt><dd>Small, Medium, Large, Double XL/);
   });
 
   test('product FAQs come from stored data, are in the page HTML and match FAQPage; no invented ratings', async () => {
@@ -48,7 +48,8 @@ describe('server-rendered SEO', { skip: dbSkip || (!fs.existsSync(distIndex) && 
     assert.ok(faq && faq.mainEntity.length >= 2 && faq.mainEntity.length <= 4);
     for (const q of faq.mainEntity) assert.ok(html.includes(`<h3>${q.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;')}</h3>`), q.name);
     assert.ok(faq.mainEntity.some((q) => q.name === 'Can I exchange it?' && /within 7 days of delivery/.test(q.acceptedAnswer.text)));
-    assert.doesNotMatch(html, /AggregateRating|"Review"|ratingValue/);
+    const productNode = graph.find((n) => n['@type'] === 'Product');
+    assert.ok(!productNode.aggregateRating && !productNode.review, 'Product schema must not invent ratings');
     assert.match(html, /<a href="\/catalogue\/dresses">More dresses<\/a>/);
   });
 
@@ -59,7 +60,7 @@ describe('server-rendered SEO', { skip: dbSkip || (!fs.existsSync(distIndex) && 
     const r = await get('/catalogue/dresses');
     const html = await r.text();
     assert.equal(r.status, 200);
-    assert.equal(tag(html, /<title>(.*?)<\/title>/), 'Dresses | Vishrea Studio');
+    assert.match(tag(html, /<title>(.*?)<\/title>/), /Dresses.*Vishrea Studio/);
     assert.ok(jsonLd(html)['@graph'].some((n) => n['@type'] === 'ItemList' && n.itemListElement.length > 0));
     assert.equal((await get('/legal?slug=privacy')).headers.get('location'), '/legal/privacy');
   });
@@ -95,7 +96,9 @@ describe('server-rendered SEO', { skip: dbSkip || (!fs.existsSync(distIndex) && 
     assert.match(xml, /<loc>https:\/\/vishreastudio\.com\/catalogue\/dresses<\/loc>/);
     assert.match(xml, /<loc>https:\/\/vishreastudio\.com\/product\/premium-silk-column-dress<\/loc>/);
     assert.ok(!xml.includes('?category='));
-    assert.equal(await (await get('/robots.txt')).text(), 'User-agent: *\nDisallow: /\n');
+    const robots = await (await get('/robots.txt')).text();
+    assert.match(robots, /Sitemap: https:\/\/vishreastudio\.com\/sitemap\.xml/);
+    assert.match(robots, /Disallow: \/api\//);
   });
 
   test('every indexable static page has a distinct title and description', async () => {

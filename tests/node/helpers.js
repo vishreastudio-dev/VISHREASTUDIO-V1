@@ -388,7 +388,7 @@ export async function setup({ env = {} } = {}) {
     STORAGE_DRIVER: 'local',
     SUPABASE_URL: ctx.storageUrl,
     SUPABASE_SERVICE_ROLE_KEY: STORAGE_KEY,
-    SUPABASE_ANON_KEY: '',
+    SUPABASE_ANON_KEY: env.NODE_ENV === 'production' ? 'test-supabase-anon-key' : '',
     PRODUCTION_SUPABASE_PROJECT_REF: '',
     STORAGE_TIMEOUT_MS: '3000',
     NODE_ENV: 'test',
@@ -397,6 +397,7 @@ export async function setup({ env = {} } = {}) {
     JWT_SECRET: 'integration-test-secret-0123456789-abcdefghijklmnop',
     AUTH_DEV_OTP_ECHO: env.NODE_ENV === 'production' ? 'false' : 'true',
     DEFAULT_ADMIN_EMAIL: ADMIN_EMAIL,
+    ADMIN_ALLOWED_EMAILS: '', // never let developer .env allowlist block synthetic test admin owner@vishrea.test
     RAZORPAY_KEY_ID: RZP_KEY_ID,
     RAZORPAY_KEY_SECRET: RZP_SECRET,
     RAZORPAY_WEBHOOK_SECRET: RZP_WEBHOOK_SECRET,

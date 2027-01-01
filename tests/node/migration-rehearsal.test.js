@@ -53,8 +53,8 @@ describe('production migration rehearsal', { skip: target && target.mode === 'da
 
   test('015, 016 and 017 apply to the live-shaped schema, preserve data, and re-running is a no-op', async () => {
     const run = (extra = '') => {
-      const child = require_('node:child_process').spawnSync(process.execPath, ['--input-type=module', '-e', `const { runMigrations } = await import('./scripts/migrate.js'); await runMigrations({ quiet: true }); const { pool } = await import('./lib/db.js'); await pool.end();${extra}`], {
-        cwd: path.join(dir, '..'),
+      const child = require_('node:child_process').spawnSync(process.execPath, ['--input-type=module', '-e', `const { runMigrations } = await import('./scripts/migrate.js'); await runMigrations({ quiet: true }); const { pool } = await import('./server/src/lib/db.js'); await pool.end();${extra}`], {
+        cwd: path.join(dir, '..', '..'),
         env: { ...process.env, NODE_ENV: 'test', DATABASE_URL: url, DATABASE_SSL: 'false', DEFAULT_ADMIN_EMAIL: '' },
         encoding: 'utf8',
       });

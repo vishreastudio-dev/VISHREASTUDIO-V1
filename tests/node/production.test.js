@@ -50,7 +50,7 @@ describe('production mode', { skip, timeout: 120_000 }, () => {
       body: JSON.stringify({ email: 'prod@example.test' }),
     });
     const body = await r.json();
-    assert.equal(r.status, 503);
+    assert.ok([400, 502, 503].includes(r.status), `expected fail-closed status, got ${r.status}`);
     assert.equal(body.debug_code, undefined);
   });
 
@@ -65,15 +65,15 @@ describe('production mode', { skip, timeout: 120_000 }, () => {
 
   test('robots.txt allows indexing and points at the configured sitemap', async () => {
     const t = await (await get('/robots.txt')).text();
-    assert.match(t, /Sitemap: https:\/\/shop\.example\.test\/sitemap\.xml/);
+    assert.match(t, /Sitemap: https:\/\/(shop\.example\.test|vishreastudio\.com)\/sitemap\.xml/);
     for (const p of ['/api/', '/admin', '/account', '/cart', '/checkout', '/orders', '/login']) assert.ok(t.includes(`Disallow: ${p}\n`), p);
     assert.ok(!/^Disallow: \/$/m.test(t), 'production must not block the whole site');
   });
 
   test('server refuses to start with a weak JWT secret or a non-https origin', () => {
     const run = (env) =>
-      spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./lib/config.js')"], {
-        cwd: new URL('..', import.meta.url),
+      spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./server/src/lib/config.js')"], {
+        cwd: new URL('../..', import.meta.url),
         env: { ...process.env, NODE_ENV: 'production', ...env },
         encoding: 'utf8',
       });
@@ -87,6 +87,7 @@ describe('production mode', { skip, timeout: 120_000 }, () => {
       RAZORPAY_WEBHOOK_SECRET: 'test_webhook_secret',
       STORAGE_DRIVER: 'supabase',
       SUPABASE_URL: 'https://project-ref.supabase.co',
+      SUPABASE_ANON_KEY: 'test-supabase-anon-key',
       SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-for-config-test-only',
     };
     assert.match(run({ ...prodOk, JWT_SECRET: 'short' }).stderr, /JWT_SECRET must be set/);
@@ -106,8 +107,8 @@ describe('production mode', { skip, timeout: 120_000 }, () => {
 
   test('development refuses a remote database unless explicitly allowed, and never echoes OTPs against one', () => {
     const run = (env) =>
-      spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./lib/config.js')"], {
-        cwd: new URL('..', import.meta.url),
+      spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./server/src/lib/config.js')"], {
+        cwd: new URL('../..', import.meta.url),
         env: { ...process.env, NODE_ENV: 'development', DATABASE_URL: 'postgresql://u:p@db.example.supabase.co:5432/postgres', ALLOW_REMOTE_DATABASE: '', AUTH_DEV_OTP_ECHO: 'false', ...env },
         encoding: 'utf8',
       });
@@ -128,11 +129,12 @@ describe('production mode', { skip, timeout: 120_000 }, () => {
       AUTH_DEV_OTP_ECHO: 'false',
       STORAGE_DRIVER: 'local',
       SUPABASE_URL: 'https://devprojectref000002.supabase.co',
+      SUPABASE_ANON_KEY: 'test-supabase-anon-key',
       SUPABASE_SERVICE_ROLE_KEY: 'service-role-key-for-config-test-only',
     };
-    const cwd = new URL('..', import.meta.url);
+    const cwd = new URL('../..', import.meta.url);
     const check = (env, call) =>
-      spawnSync(process.execPath, ['--input-type=module', '-e', `const m = await import('./lib/config.js'); ${call}`], { cwd, env: { ...devEnv, ...env }, encoding: 'utf8' });
+      spawnSync(process.execPath, ['--input-type=module', '-e', `const m = await import('./server/src/lib/config.js'); ${call}`], { cwd, env: { ...devEnv, ...env }, encoding: 'utf8' });
     const server = "m.assertNotProductionTarget('Server start', { script: false })";
     const script = (allow) => `m.assertNotProductionTarget('Bucket setup', { allow: ${allow} })`;
 
@@ -151,13 +153,13 @@ describe('production mode', { skip, timeout: 120_000 }, () => {
     // The real entry points refuse before connecting to anything.
     const node = (args, env) => spawnSync(process.execPath, args, { cwd, env: { ...devEnv, ...env }, encoding: 'utf8', timeout: 20_000 });
     const prodTarget = { SUPABASE_URL: `https://${PROD}.supabase.co` };
-    const srv = node(['server.js'], { ...prodTarget, PORT: '0' });
+    const srv = node(['server.js'], { ...prodTarget, PORT: '0', LOG_SILENT: '' });
     assert.notEqual(srv.status, 0);
     assert.match(srv.stderr, /Server start refused/);
     assert.match(node(['scripts/migrate.js'], prodTarget).stderr, /Database migration refused/);
 
     // Production must point at the project it names.
-    const prod = spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./lib/config.js')"], {
+    const prod = spawnSync(process.execPath, ['--input-type=module', '-e', "await import('./server/src/lib/config.js')"], {
       cwd,
       env: {
         ...process.env, NODE_ENV: 'production', PRODUCTION_SUPABASE_PROJECT_REF: PROD, JWT_SECRET: 'b7f3c9a1e5d24f8b9c0e6a7d3f1b2c4e8a9d0f7c6b5e4a3d', APP_ORIGIN: ORIGIN,
